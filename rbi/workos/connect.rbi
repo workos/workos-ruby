@@ -14,10 +14,11 @@ module WorkOS
         external_auth_id: String,
         user: WorkOS::UserObject,
         user_consent_options: T.nilable(T::Array[WorkOS::UserConsentOption]),
+        organization_id: T.nilable(String),
         request_options: T::Hash[Symbol, T.untyped]
       ).returns(WorkOS::ExternalAuthCompleteResponse)
     end
-    def complete_oauth2(external_auth_id:, user:, user_consent_options: nil, request_options: {}); end
+    def complete_oauth2(external_auth_id:, user:, user_consent_options: nil, organization_id: nil, request_options: {}); end
 
     sig do
       params(
