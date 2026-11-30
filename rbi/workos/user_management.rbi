@@ -275,6 +275,15 @@ module WorkOS
 
     sig do
       params(
+        provider: String,
+        idp_id: String,
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::User)
+    end
+    def get_identity(provider:, idp_id:, request_options: {}); end
+
+    sig do
+      params(
         id: String,
         request_options: T::Hash[Symbol, T.untyped]
       ).returns(WorkOS::User)

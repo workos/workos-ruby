@@ -1105,6 +1105,27 @@ module WorkOS
       result
     end
 
+    # Get a user by identity
+    # @param provider [String] The OAuth provider of the identity, the same value you pass as `provider` to [Get authorization URL](https://workos.com/docs/reference/authkit/authentication/get-authorization-url) (case-insensitive).
+    # @param idp_id [String] The unique ID of the user in the external identity provider.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [WorkOS::User]
+    def get_identity(
+      provider:,
+      idp_id:,
+      request_options: {}
+    )
+      response = @client.request(
+        method: :get,
+        path: "/user_management/users/identities/#{WorkOS::Util.encode_path(provider)}/#{WorkOS::Util.encode_path(idp_id)}",
+        auth: true,
+        request_options: request_options
+      )
+      result = WorkOS::User.new(response.body)
+      result.last_response = WorkOS::Types::ApiResponse.new(http_status: response.code.to_i, http_headers: response.each_header.to_h, request_id: response["x-request-id"])
+      result
+    end
+
     # Get a user
     # @param id [String] The unique ID of the user.
     # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
