@@ -521,6 +521,7 @@
     "lib/workos/shared/invalid_metadata_error_body.rb",
     "lib/workos/shared/invalid_one_time_code_error_body.rb",
     "lib/workos/shared/invalid_organization_id_error_body.rb",
+    "lib/workos/shared/invalid_organization_membership_error_body.rb",
     "lib/workos/shared/invalid_password_hash_error_body.rb",
     "lib/workos/shared/invalid_pending_authentication_token_error_body.rb",
     "lib/workos/shared/invalid_profile_oauth_error_body.rb",
@@ -580,6 +581,7 @@
     "lib/workos/shared/radar_detection_restriction_details_list.rb",
     "lib/workos/shared/radar_detection_stale_account_details.rb",
     "lib/workos/shared/radar_detection_unrecognized_device_details.rb",
+    "lib/workos/shared/radar_email_challenge_error_body.rb",
     "lib/workos/shared/radar_sign_up_challenge_error_body.rb",
     "lib/workos/shared/radar_sms_challenge_error_body.rb",
     "lib/workos/shared/radar_sms_sign_in_challenge_error_body.rb",
@@ -1645,6 +1647,7 @@
     "rbi/workos/invalid_metadata_error_body.rbi",
     "rbi/workos/invalid_one_time_code_error_body.rbi",
     "rbi/workos/invalid_organization_id_error_body.rbi",
+    "rbi/workos/invalid_organization_membership_error_body.rbi",
     "rbi/workos/invalid_password_hash_error_body.rbi",
     "rbi/workos/invalid_pending_authentication_token_error_body.rbi",
     "rbi/workos/invalid_profile_oauth_error_body.rbi",
@@ -1834,6 +1837,7 @@
     "rbi/workos/radar_detection_stale_account_details.rbi",
     "rbi/workos/radar_detection_unrecognized_device_details.rbi",
     "rbi/workos/radar_email_challenge_code_session_authenticate_request.rbi",
+    "rbi/workos/radar_email_challenge_error_body.rbi",
     "rbi/workos/radar_list_entry_already_present_response.rbi",
     "rbi/workos/radar_sign_up_challenge_error_body.rbi",
     "rbi/workos/radar_sms_challenge_code_session_authenticate_request.rbi",
@@ -3240,6 +3244,14 @@
     "GET /directory_users/{id}": {
       "sdkMethod": "get_user",
       "service": "directory_sync"
+    },
+    "GET /agents/registrations": {
+      "sdkMethod": "list_registrations",
+      "service": "agents"
+    },
+    "GET /user_management/users/identities/{provider}/{idp_id}": {
+      "sdkMethod": "get_identity",
+      "service": "user_management"
     }
   }
 }

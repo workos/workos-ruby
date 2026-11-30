@@ -294,6 +294,58 @@ module WorkOS
       result
     end
 
+    # List agent registrations
+    # @param before [String, nil] An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`.
+    # @param after [String, nil] An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`.
+    # @param limit [Integer, nil] Upper limit on the number of objects to return, between `1` and `100`.
+    # @param order [WorkOS::Types::PaginationOrder, nil] Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records).
+    # @param user_id [String, nil] Only return registrations whose agent identity is bound to this user.
+    # @param organization_id [String, nil] Only return registrations belonging to this organization.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [WorkOS::Types::ListStruct<WorkOS::AgentRegistration>]
+    def list_registrations(
+      before: nil,
+      after: nil,
+      limit: 10,
+      order: "desc",
+      user_id: nil,
+      organization_id: nil,
+      request_options: {}
+    )
+      params = {
+        "before" => before,
+        "after" => after,
+        "limit" => limit,
+        "order" => order,
+        "user_id" => user_id,
+        "organization_id" => organization_id
+      }.compact
+      response = @client.request(
+        method: :get,
+        path: "/agents/registrations",
+        auth: true,
+        params: params,
+        request_options: request_options
+      )
+      fetch_next = ->(cursor) {
+        list_registrations(
+          before: before,
+          after: cursor,
+          limit: limit,
+          order: order,
+          user_id: user_id,
+          organization_id: organization_id,
+          request_options: request_options
+        )
+      }
+      WorkOS::Types::ListStruct.from_response(
+        response,
+        model: WorkOS::AgentRegistration,
+        filters: {before: before, limit: limit, order: order, user_id: user_id, organization_id: organization_id},
+        fetch_next: fetch_next
+      )
+    end
+
     # Get an agent registration
     # @param id [String] The unique ID of the agent registration.
     # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
