@@ -385,6 +385,44 @@ class BaseClientTest < Minitest::Test
     WebMock.enable!
   end
 
+  def test_get_does_not_retry_an_eof_with_zero_retries
+    assert_get_eof_retry_budget(0)
+  end
+
+  def test_get_retries_an_eof_once_with_one_retry
+    assert_get_eof_retry_budget(1)
+  end
+
+  def assert_get_eof_retry_budget(max_retries)
+    WebMock.disable!
+    server = TCPServer.new("127.0.0.1", 0)
+    client = WorkOS::BaseClient.new(base_url: "http://127.0.0.1:#{server.addr[1]}", timeout: 5, max_retries: max_retries)
+    client.singleton_class.define_method(:sleep) { |_duration| nil }
+    requests = []
+    server_thread = Thread.new do
+      loop do
+        socket = server.accept
+        begin
+          requests << read_http_request(socket)
+          write_http_response(socket, {}) if requests.size > max_retries + 1
+        ensure
+          socket.close
+        end
+      end
+    end
+
+    error = assert_raises(WorkOS::APIConnectionError) do
+      client.execute_request(request: Net::HTTP::Get.new("/things"))
+    end
+    assert_kind_of EOFError, error.cause
+    assert_equal ["GET /things HTTP/1.1\r\n"] * (max_retries + 1), requests
+  ensure
+    client&.shutdown
+    server_thread&.kill&.join
+    server&.close
+    WebMock.enable!
+  end
+
   # Reads one request's head off the socket and returns its request line.
   def read_http_request(socket)
     request_line = socket.gets

@@ -449,6 +449,8 @@ module WorkOS
       http.read_timeout = timeout
       http.open_timeout = timeout
       http.keep_alive_timeout = 30
+      # Keep retries within the SDK's retry budget.
+      http.max_retries = 0
       http.start
       cache = thread_connections
       cache[key] = http
