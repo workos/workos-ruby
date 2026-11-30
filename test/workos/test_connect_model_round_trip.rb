@@ -41,7 +41,8 @@ class ConnectModelRoundTripTest < Minitest::Test
     fixture = {
       "external_auth_id" => "stub",
       "user" => {},
-      "user_consent_options" => []
+      "user_consent_options" => [],
+      "organization_id" => "stub"
     }
     model = WorkOS::UserManagementLoginRequest.new(fixture.to_json)
     json = model.to_h

@@ -303,6 +303,13 @@ class UserManagementTest < Minitest::Test
     refute_nil result
   end
 
+  def test_get_identity_returns_expected_result
+    stub_request(:get, %r{\Ahttps://api\.workos\.com/user_management/users/identities/stub/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.user_management.get_identity(provider: "stub", idp_id: "stub")
+    refute_nil result
+  end
+
   def test_get_user_returns_expected_result
     stub_request(:get, %r{\Ahttps://api\.workos\.com/user_management/users/stub(\?|\z)})
       .to_return(body: "{}", status: 200)
@@ -571,6 +578,7 @@ class UserManagementTest < Minitest::Test
     {name: :list_users, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/users(\?|\z)}},
     {name: :create_user, verb: :post, url: %r{\Ahttps://api\.workos\.com/user_management/users(\?|\z)}, args: {email: "stub", password: WorkOS::UserManagement::PasswordPlaintext.new(password: "stub")}},
     {name: :get_user_by_external_id, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/users/external_id/stub(\?|\z)}, args: {external_id: "stub"}},
+    {name: :get_identity, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/users/identities/stub/stub(\?|\z)}, args: {provider: "stub", idp_id: "stub"}},
     {name: :get_user, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub(\?|\z)}, args: {id: "stub"}},
     {name: :update_user, verb: :put, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub(\?|\z)}, args: {id: "stub", password: WorkOS::UserManagement::PasswordPlaintext.new(password: "stub")}},
     {name: :delete_user, verb: :delete, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub(\?|\z)}, args: {id: "stub"}},

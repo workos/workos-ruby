@@ -109,6 +109,19 @@ module WorkOS
 
     sig do
       params(
+        before: T.nilable(String),
+        after: T.nilable(String),
+        limit: T.nilable(Integer),
+        order: T.nilable(String),
+        user_id: T.nilable(String),
+        organization_id: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::Types::ListStruct)
+    end
+    def list_registrations(before: nil, after: nil, limit: nil, order: nil, user_id: nil, organization_id: nil, request_options: {}); end
+
+    sig do
+      params(
         id: String,
         request_options: T::Hash[Symbol, T.untyped]
       ).returns(WorkOS::AgentRegistration)
