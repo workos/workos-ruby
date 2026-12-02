@@ -181,6 +181,19 @@ class BaseClientTest < Minitest::Test
     assert_equal 1, keys.uniq.size
   end
 
+  def test_get_retries_an_ssl_error_and_returns_the_successful_response
+    url = "https://api.workos.com/widgets"
+    stub_request(:get, url)
+      .to_raise(OpenSSL::SSL::SSLError.new("unexpected EOF"))
+      .then.to_return(status: 200, body: "{}")
+    @client.singleton_class.define_method(:sleep) { |_duration| nil }
+
+    response = @client.request(method: :get, path: "/widgets")
+
+    assert_equal "200", response.code
+    assert_requested(:get, url, times: 2)
+  end
+
   # Retry-After is either a number of seconds or an HTTP-date. A date used to
   # be ignored, so the client retried on its normal backoff and could run out
   # of attempts before the server was ready.
@@ -381,6 +394,44 @@ class BaseClientTest < Minitest::Test
       socket = connections.pop
       socket.close unless socket.closed?
     end
+    server&.close
+    WebMock.enable!
+  end
+
+  def test_get_does_not_retry_an_eof_with_zero_retries
+    assert_get_eof_retry_budget(0)
+  end
+
+  def test_get_retries_an_eof_once_with_one_retry
+    assert_get_eof_retry_budget(1)
+  end
+
+  def assert_get_eof_retry_budget(max_retries)
+    WebMock.disable!
+    server = TCPServer.new("127.0.0.1", 0)
+    client = WorkOS::BaseClient.new(base_url: "http://127.0.0.1:#{server.addr[1]}", timeout: 5, max_retries: max_retries)
+    client.singleton_class.define_method(:sleep) { |_duration| nil }
+    requests = []
+    server_thread = Thread.new do
+      loop do
+        socket = server.accept
+        begin
+          requests << read_http_request(socket)
+          write_http_response(socket, {}) if requests.size > max_retries + 1
+        ensure
+          socket.close
+        end
+      end
+    end
+
+    error = assert_raises(WorkOS::APIConnectionError) do
+      client.execute_request(request: Net::HTTP::Get.new("/things"))
+    end
+    assert_kind_of EOFError, error.cause
+    assert_equal ["GET /things HTTP/1.1\r\n"] * (max_retries + 1), requests
+  ensure
+    client&.shutdown
+    server_thread&.kill&.join
     server&.close
     WebMock.enable!
   end
