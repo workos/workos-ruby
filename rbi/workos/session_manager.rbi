@@ -6,7 +6,7 @@
 
 module WorkOS
   class SessionManager
-    JWK_ALGORITHMS = T.let(["RS256"].freeze, T::Array[String])
+    JWK_ALGORITHMS = T.let(["RS256", "ES256"].freeze, T::Array[String])
 
     NO_SESSION_COOKIE_PROVIDED = T.let("no_session_cookie_provided", String)
     INVALID_SESSION_COOKIE = T.let("invalid_session_cookie", String)
