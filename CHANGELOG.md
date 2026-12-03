@@ -1,5 +1,29 @@
 # Changelog
 
+## [10.8.0](https://github.com/workos/workos-ruby/compare/v10.7.0...v10.8.0) (2026-12-03)
+
+
+### Features
+
+* Add opt-in proxy option to the client ([#581](https://github.com/workos/workos-ruby/issues/581)) ([399682a](https://github.com/workos/workos-ruby/commit/399682a4ddb046ef105aba060604c1e13fe7d4ab))
+* **agents:** Add endpoint `GET /agents/registrations` ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
+* **connect:** Add Connect API surface ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
+* **directory_sync:** Change directory sync API surface ([#586](https://github.com/workos/workos-ruby/issues/586)) ([9c2cfe5](https://github.com/workos/workos-ruby/commit/9c2cfe5e5f0503be15fef516106caace27b1ce9f))
+* **organizations:** Add organization API surface ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
+* **sso:** Add SSO API surface ([#586](https://github.com/workos/workos-ruby/issues/586)) ([9c2cfe5](https://github.com/workos/workos-ruby/commit/9c2cfe5e5f0503be15fef516106caace27b1ce9f))
+* **user_management:** Add user management API surface ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
+* **webhooks:** Add webhook API surface ([#586](https://github.com/workos/workos-ruby/issues/586)) ([9c2cfe5](https://github.com/workos/workos-ruby/commit/9c2cfe5e5f0503be15fef516106caace27b1ce9f))
+* **webhooks:** Parse feature_flags.* events into typed models ([#580](https://github.com/workos/workos-ruby/issues/580)) ([9ce55ea](https://github.com/workos/workos-ruby/commit/9ce55ea1f27ab6e6e09e46d00d3fced8d8fa2ac7))
+
+
+### Bug Fixes
+
+* **connect:** Change errors for endpoint `POST /authkit/oauth2/complete` ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
+* **events:** Updated model `EventSchema` ([#586](https://github.com/workos/workos-ruby/issues/586)) ([9c2cfe5](https://github.com/workos/workos-ruby/commit/9c2cfe5e5f0503be15fef516106caace27b1ce9f))
+* **session:** accept ES256 access tokens and ignore unknown JWKS keys ([#589](https://github.com/workos/workos-ruby/issues/589)) ([548ed31](https://github.com/workos/workos-ruby/commit/548ed31bbc7e0c04a54e722787ba9f5e9644eebb))
+* **session:** Correct the SessionManager RBI signatures ([#582](https://github.com/workos/workos-ruby/issues/582)) ([32fb319](https://github.com/workos/workos-ruby/commit/32fb319a2837a3d455059035d71b37f77585e84f))
+* **user_management:** Change errors for endpoint `POST /user_management/authenticate` ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
+
 ## [10.7.0](https://github.com/workos/workos-ruby/compare/v10.6.0...v10.7.0) (2026-11-13)
 
 ### Bug Fixes
