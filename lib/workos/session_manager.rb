@@ -186,11 +186,16 @@ module WorkOS
     # the algorithm when it publishes a key in the JWKS. The `kid` header of
     # the token selects the JWKS key. If that key has an `alg` member, the
     # `alg` header of the token must be equal to it. The token must use an
-    # algorithm that ruby-jwt has for the type of the key. For an EC key,
-    # this is the one algorithm of its curve. The SDK accepts each such
-    # algorithm that ruby-jwt and OpenSSL can verify with that key. Thus a
-    # new algorithm needs a newer ruby-jwt or OpenSSL, and no change of the
-    # SDK.
+    # algorithm that ruby-jwt has for the type of the key. For an RSA key,
+    # this is an algorithm of the `JWT::JWA::Rsa` class or of the
+    # `JWT::JWA::Ps` class. For each other key, this is the one algorithm
+    # that ruby-jwt gives for the public members of the key. For an EC key,
+    # that is the algorithm of the curve. The SDK accepts each such algorithm
+    # that ruby-jwt and OpenSSL can verify with that key.
+    #
+    # A new algorithm that obeys these rules needs a newer ruby-jwt or
+    # OpenSSL, and no change of the SDK. Each other new algorithm also needs
+    # a change of the SDK.
     #
     # The SDK verifies a token only with a public key. An unsigned token and
     # a token with a MAC are thus never valid. The SDK ignores all other keys
