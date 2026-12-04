@@ -34,13 +34,6 @@ module WorkOS
   #     cookie_password: ENV["COOKIE_PASSWORD"]
   #   )
   class SessionManager
-    # This list does not limit the signature algorithms that the SDK accepts.
-    # The SDK has no list of permitted algorithms: the JWKS key that a token
-    # names selects the algorithm (see {#decode_jwt}). The SDK does not read
-    # this constant. The constant stays because earlier versions made it
-    # public.
-    JWK_ALGORITHMS = ["RS256", "ES256"].freeze
-
     # Seconds that the SDK keeps a JWKS before it gets a new one.
     JWKS_CACHE_TTL = 300
 
@@ -353,7 +346,7 @@ module WorkOS
     # Tell if ruby-jwt has this algorithm for the type of the key. ruby-jwt
     # gives the one algorithm of an EC key from the curve of the key. It
     # gives no algorithm for an RSA key, because an RSA key can verify the
-    # algorithms of two ruby-jwt classes (RSASSA-PKCS1-v1_5 and RSASSA-PSS).
+    # algorithms of two ruby-jwt classes.
     def key_algorithm?(public_jwk, algorithm)
       return algorithm.is_a?(JWT::JWA::Rsa) || algorithm.is_a?(JWT::JWA::Ps) if public_jwk.is_a?(JWT::JWK::RSA)
 

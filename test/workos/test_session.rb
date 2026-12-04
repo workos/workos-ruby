@@ -691,9 +691,21 @@ class SessionTest < Minitest::Test
     end
   end
 
-  def test_jwk_algorithms_is_a_fixed_list_of_rs256_and_es256
-    assert_equal ["RS256", "ES256"], WorkOS::SessionManager::JWK_ALGORITHMS
-    assert_predicate WorkOS::SessionManager::JWK_ALGORITHMS, :frozen?
+  # The hand-written files of the session token verifier and of its signatures.
+  VERIFIER_FILES = ["lib/workos/session.rb", "lib/workos/session_manager.rb", "rbi/workos/session_manager.rbi"].freeze
+
+  # Give each file of the verifier that has this text.
+  def verifier_files_with(text)
+    VERIFIER_FILES.select { |path| File.read(File.expand_path("../../#{path}", __dir__)).include?(text) }
+  end
+
+  def test_session_manager_has_no_jwk_algorithms_constant
+    refute WorkOS::SessionManager.const_defined?(:JWK_ALGORITHMS, false)
+    assert_raises(NameError) { WorkOS::SessionManager::JWK_ALGORITHMS }
+
+    # The search finds a name that each file has. It does not find the name of the constant.
+    assert_equal VERIFIER_FILES, verifier_files_with("INVALID_JWT_ALGORITHM")
+    assert_empty verifier_files_with("JWK_ALGORITHMS")
   end
 
   def test_authenticate_accepts_es256_token
@@ -888,7 +900,7 @@ class SessionTest < Minitest::Test
 
     tokens.each do |alg, token|
       assert_equal alg, JSON.parse(Base64.urlsafe_decode64(token.split(".").first))["alg"]
-      refute_includes WorkOS::SessionManager::JWK_ALGORITHMS, alg
+      assert_empty verifier_files_with(alg), alg
     end
 
     # The P-384 key has the `alg` member ES384, so the SDK accepts the ES384 token.
@@ -1317,8 +1329,8 @@ class SessionTest < Minitest::Test
 
   # --- The JWKS key selects the algorithm -----------------------------------
   #
-  # The SDK source code names no algorithm of the tests below, except RS256
-  # and ES256 in the JWK_ALGORITHMS constant. ruby-jwt has each algorithm.
+  # The files of the verifier have none of the algorithm names in
+  # RSA_ALGORITHMS and EC_ALGORITHMS. ruby-jwt has each of these algorithms.
 
   def test_authenticate_accepts_each_algorithm_that_ruby_jwt_has_for_a_key_without_an_alg_member
     stub = stub_jwks([rsa_jwk.except("alg")] + ec_jwks.map { |jwk| jwk.except("alg") })
@@ -1332,8 +1344,8 @@ class SessionTest < Minitest::Test
       assert_authenticated authenticate_access_token(token), alg
     end
 
-    # The public constant is not the list of the algorithms that the SDK accepts.
-    assert_equal ["RS256", "ES256"], (RSA_ALGORITHMS + EC_ALGORITHMS.keys) & WorkOS::SessionManager::JWK_ALGORITHMS
+    # The files of the verifier have none of these algorithm names.
+    (RSA_ALGORITHMS + EC_ALGORITHMS.keys).each { |alg| assert_empty verifier_files_with(alg), alg }
     assert_requested(stub, times: 1)
   end
 
