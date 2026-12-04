@@ -528,7 +528,7 @@ module WorkOS
       body = {
         "grant_type" => "authorization_code",
         "client_id" => request_options[:client_id] || @client.client_id,
-        "client_secret" => request_options[:api_key] || @client.api_key,
+        "client_secret" => request_options[:api_key] || @client.client_secret("get_profile_and_token"),
         "code" => code,
         "code_verifier" => code_verifier,
         "subject_token" => subject_token,

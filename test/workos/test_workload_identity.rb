@@ -1296,6 +1296,29 @@ class WorkloadIdentityTest < Minitest::Test
     assert_empty @token_requests
   end
 
+  # The generated sign-in methods and the SSO token exchange get the secret
+  # from BaseClient#client_secret, so a workload identity client is refused
+  # before the provider, the token endpoint, or the API is called.
+  def test_sign_in_methods_are_refused_for_a_workload_identity_client_before_any_request
+    stub_token_endpoint
+    stub_api(:post, "/user_management/authenticate")
+    stub_api(:post, "/sso/token")
+    client = client_for
+
+    error = assert_raises(ArgumentError) do
+      client.user_management.authenticate_with_password(email: "user@example.com", password: "password")
+    end
+    assert_equal client_secret_refusal("authenticate_with_password"), error.message
+
+    error = assert_raises(ArgumentError) { client.sso.get_profile_and_token(code: "code_123") }
+    assert_equal client_secret_refusal("get_profile_and_token"), error.message
+
+    assert_equal 0, @provider_calls
+    assert_empty @token_requests
+    assert_empty @api_requests
+    assert_not_requested :any, /.*/
+  end
+
   # Not only WorkOS::WorkloadIdentity::Credentials: whatever was passed as
   # `credentials:` stands in for the API key, so there is none to send.
   def test_client_secret_is_refused_for_any_credentials_object_without_resolving_it

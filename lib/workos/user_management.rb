@@ -161,7 +161,7 @@ module WorkOS
       body = {
         "grant_type" => "password",
         "client_id" => @client.client_id,
-        "client_secret" => @client.api_key,
+        "client_secret" => request_options[:api_key] || @client.client_secret("authenticate_with_password"),
         "email" => email,
         "password" => password,
         "invitation_token" => invitation_token,
@@ -204,7 +204,7 @@ module WorkOS
       body = {
         "grant_type" => "authorization_code",
         "client_id" => @client.client_id,
-        "client_secret" => @client.api_key,
+        "client_secret" => request_options[:api_key] || @client.client_secret("authenticate_with_code"),
         "code" => code,
         "code_verifier" => code_verifier,
         "invitation_token" => invitation_token,
@@ -242,7 +242,7 @@ module WorkOS
       body = {
         "grant_type" => "refresh_token",
         "client_id" => @client.client_id,
-        "client_secret" => @client.api_key,
+        "client_secret" => request_options[:api_key] || @client.client_secret("authenticate_with_refresh_token"),
         "refresh_token" => refresh_token,
         "organization_id" => organization_id,
         "ip_address" => ip_address,
@@ -282,7 +282,7 @@ module WorkOS
       body = {
         "grant_type" => "urn:workos:oauth:grant-type:magic-auth:code",
         "client_id" => @client.client_id,
-        "client_secret" => @client.api_key,
+        "client_secret" => request_options[:api_key] || @client.client_secret("authenticate_with_magic_auth"),
         "code" => code,
         "email" => email,
         "invitation_token" => invitation_token,
@@ -320,7 +320,7 @@ module WorkOS
       body = {
         "grant_type" => "urn:workos:oauth:grant-type:email-verification:code",
         "client_id" => @client.client_id,
-        "client_secret" => @client.api_key,
+        "client_secret" => request_options[:api_key] || @client.client_secret("authenticate_with_email_verification"),
         "code" => code,
         "pending_authentication_token" => pending_authentication_token,
         "ip_address" => ip_address,
@@ -358,7 +358,7 @@ module WorkOS
       body = {
         "grant_type" => "urn:workos:oauth:grant-type:mfa-totp",
         "client_id" => @client.client_id,
-        "client_secret" => @client.api_key,
+        "client_secret" => request_options[:api_key] || @client.client_secret("authenticate_with_totp"),
         "code" => code,
         "pending_authentication_token" => pending_authentication_token,
         "authentication_challenge_id" => authentication_challenge_id,
@@ -395,7 +395,7 @@ module WorkOS
       body = {
         "grant_type" => "urn:workos:oauth:grant-type:organization-selection",
         "client_id" => @client.client_id,
-        "client_secret" => @client.api_key,
+        "client_secret" => request_options[:api_key] || @client.client_secret("authenticate_with_organization_selection"),
         "pending_authentication_token" => pending_authentication_token,
         "organization_id" => organization_id,
         "ip_address" => ip_address,
@@ -465,7 +465,7 @@ module WorkOS
       body = {
         "grant_type" => "urn:workos:oauth:grant-type:radar-email-challenge:code",
         "client_id" => @client.client_id,
-        "client_secret" => @client.api_key,
+        "client_secret" => request_options[:api_key] || @client.client_secret("authenticate_with_radar_email_challenge"),
         "code" => code,
         "radar_challenge_id" => radar_challenge_id,
         "pending_authentication_token" => pending_authentication_token,
@@ -506,7 +506,7 @@ module WorkOS
       body = {
         "grant_type" => "urn:workos:oauth:grant-type:radar-sms-challenge:code",
         "client_id" => @client.client_id,
-        "client_secret" => @client.api_key,
+        "client_secret" => request_options[:api_key] || @client.client_secret("authenticate_with_radar_sms_challenge"),
         "code" => code,
         "verification_id" => verification_id,
         "phone_number" => phone_number,
