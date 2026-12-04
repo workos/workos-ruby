@@ -6,6 +6,10 @@
 
 module WorkOS
   class SessionManager
+    # This list does not limit the signature algorithms that the SDK accepts.
+    # The JWKS key that a token names selects the algorithm. The SDK does not
+    # read this constant. The constant stays because earlier versions made it
+    # public.
     JWK_ALGORITHMS = T.let(["RS256", "ES256"].freeze, T::Array[String])
 
     NO_SESSION_COOKIE_PROVIDED = T.let("no_session_cookie_provided", String)
