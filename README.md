@@ -188,19 +188,30 @@ sealed = client.session_manager.seal_session_from_auth_response(
   refresh_token: response.refresh_token,
   cookie_password: ENV["COOKIE_PASSWORD"]
 )
-result = WorkOS::SessionCookie.split_session_cookie("wos-session", sealed, cookies, MAX_TOTAL_SIZE)
-result.stale_names.each { |stale_name| cookies.delete(stale_name) }
+begin
+  result = WorkOS::SessionCookie.split_session_cookie("wos-session", sealed, cookies, MAX_TOTAL_SIZE)
+rescue ArgumentError
+  # Write no session cookie. This is a new sign-in, so delete the cookies of
+  # the earlier session.
+  WorkOS::SessionCookie.session_cookie_names("wos-session", cookies).each do |cookie_name|
+    cookies.delete(cookie_name, secure: true)
+  end
+  return head(:internal_server_error)
+end
+result.stale_names.each { |stale_name| cookies.delete(stale_name, secure: true) }
 result.cookies.each do |cookie_name, cookie_value|
   cookies[cookie_name] = {value: cookie_value, httponly: true, secure: true, same_site: :lax}
 end
 
-# Read the session.
+# Read the session. `authenticate` unseals the result and verifies the
+# signature and the expiration of the access token.
 sealed = WorkOS::SessionCookie.join_session_cookie("wos-session", cookies)
 session = client.session_manager.load(seal_data: sealed, cookie_password: ENV["COOKIE_PASSWORD"])
+result = session.authenticate
 
 # Delete the session (logout).
 WorkOS::SessionCookie.session_cookie_names("wos-session", cookies).each do |cookie_name|
-  cookies.delete(cookie_name)
+  cookies.delete(cookie_name, secure: true)
 end
 ```
 
@@ -208,11 +219,15 @@ end
   session can have together. Calculate it from the header limits of the server
   and of each proxy. The functions do not make the session smaller.
 - If the cookies are larger than `MAX_TOTAL_SIZE`, `split_session_cookie`
-  raises `ArgumentError`. Then write no session cookie.
+  raises `ArgumentError`. Then write no session cookie. After a new sign-in,
+  also delete the session cookies. The earlier session can be the session of a
+  different user.
 - Delete each cookie of `stale_names` in the same response that writes
   `cookies`.
-- First deploy a version that reads the session with `join_session_cookie`.
-  Then deploy the version that writes the session with `split_session_cookie`.
+- First deploy a version that reads the session with `join_session_cookie` and
+  writes one cookie. When that version writes or deletes the session cookie,
+  it also deletes each other name that `session_cookie_names` gives. Then
+  deploy the version that writes the session with `split_session_cookie`.
 
 The documentation of `WorkOS::SessionCookie` in `lib/workos/session_cookie.rb`
 has the full rules. It tells how to find `MAX_TOTAL_SIZE` and what to do after

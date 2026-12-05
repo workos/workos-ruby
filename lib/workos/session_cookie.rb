@@ -30,8 +30,9 @@ module WorkOS
   #
   # `join_session_cookie` gives a value from chunk cookies only if the value
   # has the digest that is in the head cookie. Thus it does not give a mix of
-  # two sessions. The digest is not a signature: the unseal function
-  # authenticates the session.
+  # two sessions. The digest is not a signature, and `join_session_cookie`
+  # does not examine its result. `Session#authenticate` unseals the result and
+  # verifies the signature and the expiration of the access token.
   #
   # ## What the functions do not do
   #
@@ -43,7 +44,10 @@ module WorkOS
   #   application must give `max_total_size`.
   # - They do not write or delete a cookie, and they set no cookie attributes.
   #   Write each cookie of the session with the same attributes. To delete a
-  #   cookie, use the same `path` and `domain` options as for the write.
+  #   cookie, use the same `path` and `domain` options as for the write. A
+  #   cookie whose name starts with `__Host-` or `__Secure-` also needs the
+  #   `Secure` attribute in the deletion. Without that attribute, the browser
+  #   ignores the deletion. The `secure` option of Rails gives the attribute.
   # - They do not seal, unseal or verify a session.
   #
   # ## How to find `max_total_size`
@@ -54,12 +58,16 @@ module WorkOS
   # - The request limit. Find the limit of the server and of each proxy for a
   #   request header. Subtract the size of the other cookies of the
   #   application. If a limit is for all request headers together, subtract
-  #   the other request headers also.
+  #   the other request headers also. If a limit counts the full header line,
+  #   also subtract 10 bytes. These are the 8 bytes of `Cookie: ` and the 2
+  #   bytes of the line end. Subtract 2 bytes for the separator between the
+  #   session cookies and the other cookies.
   # - The response limit. Find the limit of the server and of each proxy for
   #   the response headers. Subtract the other response headers. Subtract 174
   #   bytes for each cookie of the session: the text `Set-Cookie: `, the line
   #   end, and 160 bytes of attributes. Each cookie that the response deletes
-  #   adds one more `Set-Cookie` line.
+  #   adds one more `Set-Cookie` line. The count of the stale names comes from
+  #   the cookies of the request.
   #
   # Take each limit from the documentation of the server or the proxy. Do not
   # use the result of one test request as the limit.
@@ -77,23 +85,37 @@ module WorkOS
   # ## Rules for the application
   #
   # - Delete each cookie of `stale_names` in the same response that writes
-  #   `cookies`. `max_total_size` counts only the cookies that
-  #   `split_session_cookie` gives. If a stale chunk cookie stays in the
-  #   browser, the next `Cookie` header can be larger than the limit of the
-  #   server. The server then refuses the request before the application runs.
+  #   `cookies`. There are two reasons. The first reason is the size.
+  #   `max_total_size` counts only the cookies that `split_session_cookie`
+  #   gives. If a stale chunk cookie stays in the browser, the next `Cookie`
+  #   header can be larger than the limit of the server. The server then
+  #   refuses the request before the application runs. The second reason is
+  #   the earlier session. If the new session is in one cookie, the stale
+  #   chunk cookies are a full copy of the earlier sealed session. If they
+  #   stay and the browser later has a head cookie with the marker of that
+  #   earlier session, `join_session_cookie` gives the earlier session.
   # - If `split_session_cookie` raises `ArgumentError` because the cookies are
   #   larger than `max_total_size`, write no session cookie. The browser then
   #   keeps the cookies of the earlier session, and `join_session_cookie`
-  #   gives that earlier value on the subsequent request. Make a decision:
-  #   delete the session cookies (`session_cookie_names`) so that the user
-  #   signs in again, or keep the earlier session.
-  # - Write and read the cookies with the cookie functions of one framework.
-  #   `join_session_cookie` needs the decoded cookie values.
+  #   gives that earlier value on the subsequent request. After a new sign-in,
+  #   delete the session cookies (`session_cookie_names`). The earlier session
+  #   can be the session of a different user. In other conditions, make a
+  #   decision. Delete the session cookies so that the user signs in again, or
+  #   keep the earlier session.
+  # - Write and read the cookies with the same encoding. The cookie functions
+  #   of one framework do this. `join_session_cookie` needs the decoded cookie
+  #   values.
   # - Do not use other cookies with the names `name_0`, `name_1` and so on.
   #
   # If two responses write the session at the same time, the browser can hold
-  # cookies of two sessions. If the cookies are a mix of two sessions,
-  # `join_session_cookie` gives `nil`, and the user signs in again.
+  # cookies of two sessions. `join_session_cookie` then gives one full session
+  # or `nil`. It does not give a mix of two sessions. If the result is `nil`,
+  # the user must sign in again.
+  #
+  # The browser can hold two sets of session cookies with different `Path` or
+  # `Domain` attributes. The `Cookie` header can then have a name two times.
+  # The framework selects one value for each name, as it does for one cookie.
+  # For example, Rack 3.2.9 keeps the first value.
   #
   # ## Deploy sequence
   #
@@ -161,7 +183,11 @@ module WorkOS
     # a request.
     NOT_COOKIES = [String, Array, Symbol, Numeric, Proc, Method].freeze
 
-    private_constant :MAX_CHUNKS, :MARKER_PREFIX, :TAG_LENGTH, :NAME_BYTES, :VALUE_BYTES, :WEIGHTS, :NOT_COOKIES
+    # The error text for an object that is not the cookies of a request.
+    NOT_COOKIES_MESSAGE = "cookies must be the request cookies: an object that answers [] with a String key"
+
+    private_constant :MAX_CHUNKS, :MARKER_PREFIX, :TAG_LENGTH, :NAME_BYTES, :VALUE_BYTES, :WEIGHTS, :NOT_COOKIES,
+      :NOT_COOKIES_MESSAGE
 
     class << self
       # Gives the cookies to write for a sealed session, and the names of the
@@ -176,8 +202,10 @@ module WorkOS
       # as 1 byte. Each other byte counts as 3 bytes, because a framework can
       # write it in the percent-encoded form. For example, Rack and Rails write
       # each `+`, `/` and `=` of a cookie value as 3 bytes. Thus the size is an
-      # upper limit for the size of the cookie in a header. The total size is
-      # the sum of the cookie sizes, plus 2 for each cookie after the first one.
+      # upper limit for the size of the cookie in a header. Do not increase
+      # `max_total_size` for a framework that writes fewer bytes. The total size
+      # is the sum of the cookie sizes, plus 2 for each cookie after the first
+      # one.
       #
       # The function writes no cookie. Delete each cookie of `stale_names`, and
       # write each cookie of `cookies`, in the same response.
@@ -190,8 +218,17 @@ module WorkOS
       #   )
       #   # MAX_TOTAL_SIZE is the number that the application found for its
       #   # server and its proxies.
-      #   result = WorkOS::SessionCookie.split_session_cookie("wos-session", sealed, cookies, MAX_TOTAL_SIZE)
-      #   result.stale_names.each { |stale_name| cookies.delete(stale_name) }
+      #   begin
+      #     result = WorkOS::SessionCookie.split_session_cookie("wos-session", sealed, cookies, MAX_TOTAL_SIZE)
+      #   rescue ArgumentError
+      #     # Write no session cookie. This is a new sign-in, so delete the
+      #     # cookies of the earlier session.
+      #     WorkOS::SessionCookie.session_cookie_names("wos-session", cookies).each do |cookie_name|
+      #       cookies.delete(cookie_name, secure: true)
+      #     end
+      #     return head(:internal_server_error)
+      #   end
+      #   result.stale_names.each { |stale_name| cookies.delete(stale_name, secure: true) }
       #   result.cookies.each do |cookie_name, cookie_value|
       #     cookies[cookie_name] = {value: cookie_value, httponly: true, secure: true, same_site: :lax}
       #   end
@@ -303,7 +340,7 @@ module WorkOS
       #
       # @example Delete the session in a Rails controller
       #   WorkOS::SessionCookie.session_cookie_names("wos-session", cookies).each do |cookie_name|
-      #     cookies.delete(cookie_name)
+      #     cookies.delete(cookie_name, secure: true)
       #   end
       #
       # @param name [String] The cookie name that the application uses for the
@@ -342,7 +379,7 @@ module WorkOS
       def check_cookies(cookies)
         return if cookies.respond_to?(:[]) && NOT_COOKIES.none? { |kind| cookies.is_a?(kind) }
 
-        raise ArgumentError, "cookies must be the request cookies: an object that answers [] with a String key"
+        raise ArgumentError, NOT_COOKIES_MESSAGE
       end
 
       # Gives the elements of `existing_names` that can be cookie names, as
@@ -428,6 +465,13 @@ module WorkOS
       def read_cookie(cookies, cookie_name)
         found = cookies[cookie_name]
         found if found.is_a?(String) && !found.empty?
+      rescue NameError, IndexError
+        # A Struct and a MatchData raise such an error for a key that they do
+        # not have, and the message shows the key. A NoMethodError is also a
+        # NameError. Its message shows the key if the object uses the key as a
+        # method name. The key has the text of `name`, so the function gives
+        # an error with a fixed text and no cause.
+        raise ArgumentError, NOT_COOKIES_MESSAGE, cause: nil
       end
 
       def weight(text)

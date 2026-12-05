@@ -43,6 +43,13 @@ class SessionCookieTest < Minitest::Test
     end
   end
 
+  # An object that uses the key as a method name.
+  class MethodLookup
+    def [](name)
+      public_send(name)
+    end
+  end
+
   # An object like the cookie jar of Rails: it has `[]` and `to_hash`, and
   # `each` gives pairs.
   class Jar
@@ -504,6 +511,87 @@ class SessionCookieTest < Minitest::Test
     assert_equal %w[wos-session_0 wos-session_1 wos-session], split(name, "#{fits}v", [], LARGE).cookies.map(&:first)
   end
 
+  # --- The text of an error -------------------------------------------------
+  #
+  # A caller can give the arguments in the wrong sequence. The sealed session
+  # is then the name. The tests assert that no text form of an error shows
+  # the sealed session.
+
+  def test_an_error_does_not_show_a_sealed_session_that_is_the_name
+    sealed = sealed_session_with_a_slash
+    cookies = {"wos-session" => "abc", sealed => "x", "#{sealed}_0" => "y"}
+
+    refute_shows sealed, assert_raises(ArgumentError) { split(sealed, "wos-session", [], LARGE) }
+    refute_shows sealed, assert_raises(ArgumentError) { split(sealed, "wos-session", cookies, LARGE, 100) }
+    refute_shows sealed, assert_raises(ArgumentError) { join(sealed, cookies) }
+    refute_shows sealed, assert_raises(ArgumentError) { names(sealed, cookies) }
+  end
+
+  def test_an_error_does_not_show_an_argument
+    # A sealed session without "+", "/" and "=" is a valid name and a valid
+    # value. This text is too long for one cookie.
+    secret = sealed_session(4_000).delete("+/=")
+    short = secret[0, 60]
+    assert_operator secret.length, :>, 3936
+
+    {
+      "a name that is too long for one cookie" => -> { split(secret, "abc", [secret], LARGE) },
+      "a name that is an Array" => -> { join([secret], {secret => secret}) },
+      "a name that is a Symbol" => -> { names(short.to_sym, [short]) },
+      "a value with a space" => -> { split("s", "#{secret} ", [], LARGE) },
+      "a value that is an Array" => -> { split("s", [secret], [], LARGE) },
+      "a total size that is too large" => -> { split("s", secret, [], 100) },
+      "a max_cookie_size that is too small for one byte" => -> { split("s", secret, [], LARGE, 3) },
+      "a max_cookie_size that is too small for the head cookie" => -> { split("s", short, [], LARGE, 10) },
+      "a value that needs more than 999 chunks" => -> { split("s", secret, [], LARGE, 8) },
+      "a max_total_size that is a String" => -> { split("s", "abc", [], secret) },
+      "a max_cookie_size that is a String" => -> { split("s", "abc", [], LARGE, secret) },
+      "existing_names that is a String" => -> { split("s", "abc", secret, LARGE) },
+      "existing_names that is a Symbol" => -> { names("s", short.to_sym) },
+      "existing_names with a pair" => -> { names("s", [[short, secret]]) },
+      "existing_names whose to_hash gives a String" => -> { names("s", Convertible.new(secret)) },
+      "cookies that is a String" => -> { join("s", secret) },
+      "cookies that is a Symbol" => -> { join("s", short.to_sym) },
+      "cookies that is an Array of pairs" => -> { join("s", [["s", secret]]) }
+    }.each do |label, call|
+      error = assert_raises(ArgumentError, label) { call.call }
+      refute_shows secret, error
+    end
+
+    # A value that is a marker.
+    marker_value = marker(3, secret)
+    refute_shows marker_value, assert_raises(ArgumentError) { split("s", marker_value, [], LARGE) }
+  end
+
+  # A Struct and a MatchData raise an error for a key that they do not have.
+  # The message of that error shows the key, and the key has the text of the
+  # name.
+  def test_an_error_of_the_cookies_object_does_not_show_the_name
+    secret = sealed_session.delete("+/=")[0, 40]
+    fetch_only = IndexOnly.new(Hash.new { |_hash, key| raise KeyError, "key not found: #{key.inspect}" })
+
+    [Struct.new(:s).new("abc"), /(?<s>a)/.match("a"), fetch_only].each do |cookies|
+      error = assert_raises(ArgumentError, cookies.class.to_s) { join(secret, cookies) }
+      refute_shows secret, error
+      assert_nil error.cause
+    end
+
+    # The head cookie has a marker, and the Struct has no member for the chunk
+    # cookie.
+    with_marker = Struct.new(secret.to_sym).new(marker(1, "abc"))
+    refute_shows secret, assert_raises(ArgumentError) { join(secret, with_marker) }
+
+    # The message of a NoMethodError shows the method name. For an object that
+    # uses the key as a method name, the message shows the key. Thus the
+    # function gives an ArgumentError with a fixed text for a NoMethodError of
+    # the cookies object.
+    [MethodLookup.new, IndexOnly.new(nil)].each do |cookies|
+      error = assert_raises(ArgumentError, cookies.class.to_s) { join(secret, cookies) }
+      refute_shows secret, error
+      assert_nil error.cause
+    end
+  end
+
   # --- The result -----------------------------------------------------------
 
   def test_the_result_of_split
@@ -626,6 +714,37 @@ class SessionCookieTest < Minitest::Test
 
   def marker(count, value)
     "chunks-#{count}-#{tag(value)}"
+  end
+
+  # Gives a sealed session of the SDK.
+  def sealed_session(access_token_length = 600)
+    manager = WorkOS::Client.new(api_key: "sk_test_session_cookie", client_id: "client_001").session_manager
+    manager.seal_session_from_auth_response(
+      access_token: "a" * access_token_length,
+      refresh_token: "refresh_token_001",
+      cookie_password: PASSWORD
+    )
+  end
+
+  # Gives a sealed session of the SDK that has a "/". The "/" is not a name
+  # character, so the sealed session is not a valid name.
+  def sealed_session_with_a_slash
+    loop do
+      sealed = sealed_session
+      return sealed if sealed.include?("/")
+    end
+  end
+
+  # Asserts that no text form of the error has 8 characters of the secret text
+  # in sequence. The same is necessary for each cause of the error.
+  def refute_shows(secret, error)
+    parts = (0..secret.length - 8).map { |start| secret[start, 8] }.uniq
+    while error
+      [error.message, error.inspect, error.detailed_message(highlight: false)].each do |text|
+        assert_nil parts.find { |part| text.include?(part) }, "A text form of the error shows a part of the argument"
+      end
+      error = error.cause
+    end
   end
 
   # The largest size of a text in a header. A framework can write each byte
