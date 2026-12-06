@@ -187,7 +187,7 @@ class BaseClientTest < Minitest::Test
   def test_retry_waits_until_an_http_date_retry_after
     stub_request(:get, "https://api.workos.com/widgets")
       .to_return(
-        {status: 503, headers: {"Retry-After" => (Time.now + 120).httpdate}, body: "{}"},
+        {status: 503, headers: {"Retry-After" => (Time.now + 30).httpdate}, body: "{}"},
         {status: 200, body: "{}"}
       )
     sleeps = []
@@ -196,11 +196,19 @@ class BaseClientTest < Minitest::Test
     @client.request(method: :get, path: "/widgets")
 
     assert_equal 1, sleeps.size
-    assert_in_delta 120, sleeps.first, 2
+    assert_in_delta 30, sleeps.first, 2
   end
 
   def test_retry_delay_reads_retry_after_in_seconds
     assert_equal 7.0, @client.send(:retry_delay, response_with_retry_after("7"), 1)
+  end
+
+  # A server or proxy answering 429/503 with a huge Retry-After must not park
+  # the process for that whole time; the node and python SDKs cap it at 60s.
+  def test_retry_delay_caps_a_long_retry_after
+    assert_equal 30.0, @client.send(:retry_delay, response_with_retry_after("30"), 1)
+    assert_equal 60.0, @client.send(:retry_delay, response_with_retry_after("3600"), 1)
+    assert_equal 60.0, @client.send(:retry_delay, response_with_retry_after((Time.now + 86_400).httpdate), 1)
   end
 
   def test_retry_delay_falls_back_to_backoff_for_an_unusable_retry_after

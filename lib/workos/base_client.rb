@@ -48,6 +48,8 @@ module WorkOS
     RETRYABLE_STATUSES = [408, 409, 429, 500, 502, 503, 504].freeze
     MAX_CACHED_CONNECTIONS = 8
     RETRY_BACKOFF_BASE = 0.5
+    # Longest wait honoured from a Retry-After header, in seconds.
+    MAX_RETRY_AFTER = 60
     LOG_SEVERITY = {debug: 0, info: 1, warn: 2, error: 3, unknown: 4}.freeze
 
     USER_AGENT = [
@@ -72,7 +74,7 @@ module WorkOS
     # @api private
     def self.retry_delay(response, attempt, random)
       retry_after = retry_after_seconds(response)
-      return retry_after if retry_after
+      return [retry_after, MAX_RETRY_AFTER].min.to_f if retry_after
 
       base = RETRY_BACKOFF_BASE * (2**(attempt - 1))
       jitter = random.rand * 0.25 * base
