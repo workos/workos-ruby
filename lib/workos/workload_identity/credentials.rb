@@ -26,9 +26,8 @@ module WorkOS
     # @example
     #   credentials = WorkOS::WorkloadIdentity::Credentials.new(
     #     client_id: "client_...",
-    #     token_url: "https://.../oauth2/token",
     #     environment_id: "environment_...",
-    #     identity_token_provider: -> { fetch_my_jwt }
+    #     identity_token_provider: ->(audience:) { fetch_my_jwt(audience) }
     #   )
     #   client = WorkOS::Client.new(credentials: credentials)
     class Credentials
@@ -47,13 +46,27 @@ module WorkOS
 
       attr_reader :client_id, :token_url, :environment_id, :resource, :scope
 
+      # The audience of the client: `urn:workos:client:<client_id>`. The token
+      # endpoint accepts an identity token only when its `aud` claim has this
+      # value. The credentials pass it to each provider that takes an
+      # `audience:` keyword.
+      #
+      # @return [String]
+      attr_reader :audience
+
       # @param identity_token_provider [#call] Returns the workload's JWT as
-      #   a String. Called once per exchange attempt.
+      #   a String. Called once per exchange attempt. A provider whose `call`
+      #   takes an `audience:` keyword gets the audience of the client,
+      #   `urn:workos:client:<client_id>`, on each call. The platform
+      #   providers (GitHub Actions, GCP, AWS) take it. A provider that takes
+      #   no such keyword is called with no arguments.
       # @param client_id [String] The M2M application's client ID. Required,
-      #   and set only here: no environment variable is read for it.
-      # @param token_url [String] The token exchange endpoint. Required, and
-      #   set only here: there is no built-in default and no environment
-      #   variable is read for it. Must be an absolute `https` URL: the
+      #   and set only here: no environment variable is read for it. The
+      #   audience comes from it.
+      # @param token_url [String, nil] The token exchange endpoint. Defaults
+      #   to `https://signin.workos.com/oauth2/token`, which serves every
+      #   environment. Set only here: no environment variable is read for it.
+      #   A URL that you set must be an absolute `https` URL: the
       #   request carries the workload's identity token and the response
       #   carries the access token, so an `http` URL is refused, for
       #   `localhost` and loopback addresses too. The credentials also refuse
@@ -91,7 +104,8 @@ module WorkOS
         environment_id: nil, resource: nil, scope: nil, proxy: nil,
         clock: nil, sleeper: nil, random: Random.new)
         @client_id = required("client_id", client_id)
-        @token_url = required("token_url", token_url)
+        @audience = "#{AUDIENCE_PREFIX}#{@client_id}".freeze
+        @token_url = (presence(token_url) || DEFAULT_TOKEN_URL).dup.freeze
         @environment_id = presence(environment_id)&.dup&.freeze
         @resource = (presence(resource) || DEFAULT_RESOURCE).dup.freeze
         @scope = presence(scope)&.dup&.freeze
@@ -101,6 +115,7 @@ module WorkOS
           raise invalid_configuration("identity_token_provider is required and must respond to call")
         end
         @provider = identity_token_provider
+        @provider_takes_audience = takes_audience?(identity_token_provider)
 
         @clock = clock || -> { monotonic }
         @sleeper = sleeper || ->(seconds) { sleep(seconds) }
@@ -192,6 +207,19 @@ module WorkOS
         end
 
         uri
+      end
+
+      # True when the `call` of the provider takes an `audience:` keyword, or
+      # any keyword. A lambda and a Method object describe their own
+      # parameters. Any other provider describes them through its `call`
+      # method.
+      def takes_audience?(provider)
+        callable = (provider.is_a?(Proc) || provider.is_a?(Method)) ? provider : provider.method(:call)
+        callable.parameters.any? do |type, name|
+          type == :keyrest || (name == :audience && (type == :key || type == :keyreq))
+        end
+      rescue NameError
+        false
       end
 
       # The description never repeats the proxy URL, because it can hold a
@@ -360,7 +388,7 @@ module WorkOS
       end
 
       def identity_token
-        token = @provider.call
+        token = @provider_takes_audience ? @provider.call(audience: @audience) : @provider.call
         token = token.strip if token.is_a?(String)
         unless token.is_a?(String) && !token.empty?
           raise WorkloadIdentityError.new(code: "provider_failed", description: "the identity token provider returned no token")

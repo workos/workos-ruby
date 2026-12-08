@@ -11,7 +11,6 @@ module WorkOS
   # @example
   #   credentials = WorkOS::WorkloadIdentity::Credentials.new(
   #     client_id: "client_...",
-  #     token_url: "https://.../oauth2/token",
   #     environment_id: "environment_...",
   #     identity_token_provider: WorkOS::WorkloadIdentity.token_file("/run/workos/identity-token")
   #   )
@@ -28,6 +27,11 @@ module WorkOS
     ENVIRONMENT_HEADER = "x-url-environment-id"
     GRANT_TYPE = "urn:ietf:params:oauth:grant-type:jwt-bearer"
     DEFAULT_RESOURCE = "https://api.workos.com"
+    # The WorkOS token endpoint. One URL serves every environment.
+    DEFAULT_TOKEN_URL = "https://signin.workos.com/oauth2/token"
+    # The audience of a client is this prefix followed by the client ID. The
+    # token endpoint accepts an identity token only for that audience.
+    AUDIENCE_PREFIX = "urn:workos:client:"
     # A token is refreshed once less than min(REFRESH_THRESHOLD seconds,
     # REFRESH_FRACTION of its lifetime) remains.
     REFRESH_THRESHOLD = 60

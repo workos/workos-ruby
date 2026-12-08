@@ -21,13 +21,17 @@ credentials = WorkOS::WorkloadIdentity::Credentials.new(
   scope: "widgets:read",
   proxy: "http://proxy.example.test:8080"
 )
+# The token URL has a default, so a caller can leave it out.
 WorkOS::WorkloadIdentity::Credentials.new(
   identity_token_provider: provider,
   client_id: "client_123",
-  token_url: "https://auth.example.test/oauth2/token",
   proxy: WorkOS::BaseClient.parse_proxy("http://proxy.example.test:8080")
 )
+T.assert_type!(WorkOS::WorkloadIdentity::DEFAULT_TOKEN_URL, String)
+T.assert_type!(WorkOS::WorkloadIdentity::AUDIENCE_PREFIX, String)
 T.assert_type!(credentials.client_id, String)
+T.assert_type!(credentials.token_url, String)
+T.assert_type!(credentials.audience, String)
 T.assert_type!(credentials.environment_id, T.nilable(String))
 T.assert_type!(credentials.scope, T.nilable(String))
 
@@ -78,17 +82,18 @@ rescue WorkOS::WorkloadIdentityError => e
   T.assert_type!(e.hint, String)
 end
 
-# The provider gems: each returns something `Credentials` accepts.
+# The provider gems: each returns something `Credentials` accepts. A factory
+# takes no audience: the credentials pass the audience of the client on each
+# call.
 [
-  WorkOS::WorkloadIdentity::GitHubActions.github_actions("urn:workos:client:client_123"),
-  WorkOS::WorkloadIdentity::GCP.gcp_metadata("urn:workos:client:client_123"),
-  WorkOS::WorkloadIdentity::AWS.aws_sts("urn:workos:client:client_123"),
-  WorkOS::WorkloadIdentity::AWS.aws_sts("urn:workos:client:client_123", "us-east-1")
+  WorkOS::WorkloadIdentity::GitHubActions.github_actions,
+  WorkOS::WorkloadIdentity::GCP.gcp_metadata,
+  WorkOS::WorkloadIdentity::AWS.aws_sts,
+  WorkOS::WorkloadIdentity::AWS.aws_sts("us-east-1")
 ].each do |platform_provider|
-  T.assert_type!(platform_provider.call, String)
+  T.assert_type!(platform_provider.call(audience: credentials.audience), String)
   WorkOS::WorkloadIdentity::Credentials.new(
     identity_token_provider: platform_provider,
-    client_id: "client_123",
-    token_url: "https://auth.example.test/oauth2/token"
+    client_id: "client_123"
   )
 end

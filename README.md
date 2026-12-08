@@ -124,10 +124,9 @@ require "workos"
 require "workos-workload-identity-github-actions"
 
 credentials = WorkOS::WorkloadIdentity::Credentials.new(
-  client_id: "client_...",                            # required
-  token_url: "https://auth.example.com/oauth2/token", # required, must be https
-  environment_id: "environment_...",                  # optional
-  identity_token_provider: WorkOS::WorkloadIdentity::GitHubActions.github_actions("urn:workos:client:client_...")
+  client_id: "client_...",           # required
+  environment_id: "environment_...", # optional
+  identity_token_provider: WorkOS::WorkloadIdentity::GitHubActions.github_actions
 )
 
 client = WorkOS::Client.new(credentials: credentials)
@@ -137,18 +136,19 @@ client.organizations.list_organizations
 WorkOS.configure { |config| config.credentials = credentials }
 ```
 
-`client_id` and `token_url` are required. The credentials read no environment variable: every setting is passed in code. `scope`, `resource` (default `https://api.workos.com`), `environment_id` and `proxy` are optional. Passing both `api_key` and `credentials` raises `ArgumentError`, and credentials that fail never fall back to an API key.
+`client_id` is required. The credentials read no environment variable: every setting is passed in code. `token_url` defaults to `https://signin.workos.com/oauth2/token`, which serves every environment. `scope`, `resource` (default `https://api.workos.com`), `environment_id` and `proxy` are optional. Passing both `api_key` and `credentials` raises `ArgumentError`, and credentials that fail never fall back to an API key.
 
-`token_url` must be an absolute `https` URL. The request to it carries the workload's identity token and the response carries the access token, so any other URL, including an `http` URL for `localhost` or a loopback address, raises `WorkOS::WorkloadIdentityError` with the code `invalid_configuration` when the credentials are built. A URL that carries a user name or a password raises the same error.
+The credentials make the audience of the identity token from the client ID: `urn:workos:client:<client_id>`. They pass it to the provider on each call, so you do not set it. `credentials.audience` returns it.
+
+A `token_url` that you set must be an absolute `https` URL. The request to it carries the workload's identity token and the response carries the access token, so any other URL, including an `http` URL for `localhost` or a loopback address, raises `WorkOS::WorkloadIdentityError` with the code `invalid_configuration` when the credentials are built. A URL that carries a user name or a password raises the same error.
 
 `proxy` sends the token exchange through an HTTP proxy. The credentials make the exchange themselves, so the `proxy` of the client does not apply to it. To send both through a proxy, pass `proxy` to the client and to the credentials:
 
 ```ruby
 credentials = WorkOS::WorkloadIdentity::Credentials.new(
   client_id: "client_...",
-  token_url: "https://auth.example.com/oauth2/token",
   proxy: "http://user:pass@proxy.example.com:8080",
-  identity_token_provider: WorkOS::WorkloadIdentity::GitHubActions.github_actions("urn:workos:client:client_...")
+  identity_token_provider: WorkOS::WorkloadIdentity::GitHubActions.github_actions
 )
 
 client = WorkOS::Client.new(credentials: credentials, proxy: "http://user:pass@proxy.example.com:8080")
@@ -162,28 +162,33 @@ A client built with `credentials` has no API key, so the calls that send the key
 
 ### Providers
 
-Each platform provider is its own gem and takes the audience to request the token for. That is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID. It is not the `resource`, which stays `https://api.workos.com`.
+Each platform provider is its own gem. A provider takes no audience. The credentials pass the audience of the client, `urn:workos:client:<client_id>`, to the provider on each call. WorkOS accepts no other audience for the client. The audience is not the `resource`, which stays `https://api.workos.com`.
 
 ```ruby
 # GitHub Actions. The job needs `permissions: id-token: write`.
 require "workos-workload-identity-github-actions"
-WorkOS::WorkloadIdentity::GitHubActions.github_actions("urn:workos:client:client_...")
+WorkOS::WorkloadIdentity::GitHubActions.github_actions
 
 # Google Cloud: Compute Engine, GKE, Cloud Run, Cloud Functions.
 require "workos-workload-identity-gcp"
-WorkOS::WorkloadIdentity::GCP.gcp_metadata("urn:workos:client:client_...")
+WorkOS::WorkloadIdentity::GCP.gcp_metadata
 
 # AWS. The region is optional when the AWS SDK can resolve one (AWS_REGION).
 require "workos-workload-identity-aws"
-WorkOS::WorkloadIdentity::AWS.aws_sts("urn:workos:client:client_...", "us-east-1")
+WorkOS::WorkloadIdentity::AWS.aws_sts("us-east-1")
 ```
 
 ### Custom providers
 
 A provider is anything that responds to `call` and returns the identity token (a JWT) as a string. The SDK calls it once per exchange attempt, so it can return a fresh token each time.
 
+If `call` takes an `audience:` keyword, the SDK passes the audience of the client, `urn:workos:client:<client_id>`. Request the token for that audience: WorkOS refuses a token that has a different one. A provider that takes no such keyword is called with no arguments.
+
 ```ruby
-# Any callable
+# A callable that takes the audience
+identity_token_provider: ->(audience:) { MyPlatform.fetch_identity_token(audience: audience) }
+
+# A callable that takes no arguments
 identity_token_provider: -> { MyPlatform.fetch_identity_token }
 
 # A file that another process writes, such as a sidecar or an earlier CI step that fetches a new token.

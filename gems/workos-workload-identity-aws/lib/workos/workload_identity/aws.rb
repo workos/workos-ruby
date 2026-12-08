@@ -16,8 +16,10 @@ module WorkOS
     # principal needs permission for `sts:GetWebIdentityToken`.
     #
     # @example
-    #   provider = WorkOS::WorkloadIdentity::AWS.aws_sts("urn:workos:client:client_123", "us-east-1")
-    #   credentials = WorkOS::WorkloadIdentity::Credentials.new(identity_token_provider: provider)
+    #   credentials = WorkOS::WorkloadIdentity::Credentials.new(
+    #     client_id: "client_123",
+    #     identity_token_provider: WorkOS::WorkloadIdentity::AWS.aws_sts("us-east-1")
+    #   )
     module AWS
       # Raised when STS cannot supply an identity token.
       class Error < StandardError; end
@@ -29,34 +31,49 @@ module WorkOS
       # Builds the STS client once, from the AWS SDK's default credential
       # chain. Fails here, not on first use, when there is no region.
       #
-      # @param audience [String] The audience to request the token for: the
-      #   audience of the client, `urn:workos:client:<client_id>`, which
-      #   WorkOS sets from the client ID.
+      # The provider takes no audience here. The credentials know the client
+      # ID, so they pass the audience of the client,
+      # `urn:workos:client:<client_id>`, on each call.
+      #
       # @param region [String, nil] The AWS region whose STS endpoint to
       #   call. When nil, the region the AWS SDK resolves (`AWS_REGION`, the
       #   shared config file) is used.
-      # @return [#call] A provider: each call makes one STS request and
-      #   returns the JWT. It keeps no cache and does not retry.
+      # @return [#call] A provider: each `call(audience:)` makes one STS
+      #   request and returns the JWT. It keeps no cache and does not retry.
       # @raise [Error] when no region is given and the AWS SDK finds none.
-      def self.aws_sts(audience, region = nil)
-        Provider.new(audience, region)
+      def self.aws_sts(region = nil)
+        Provider.new(region)
       end
 
       class Provider
         # `sts_client` exists for this gem's tests only: anything with a
         # `get_web_identity_token(audience:, signing_algorithm:)` method.
-        def initialize(audience, region = nil, sts_client: nil)
-          raise ArgumentError, "audience is required" unless audience.is_a?(String) && !audience.strip.empty?
-
-          @audience = audience.dup.freeze
+        def initialize(region = nil, sts_client: nil)
           @sts_client = sts_client || build_client(region)
+          @region = sts_client ? region : @sts_client.config.region
         end
 
+        # @param audience [String] The audience to request the token for.
+        #   `WorkOS::WorkloadIdentity::Credentials` passes the audience of
+        #   the client, `urn:workos:client:<client_id>`.
         # @return [String] the JWT that STS issued
         # @raise [Error]
-        def call
+        def call(audience:)
+          raise ArgumentError, "audience is required" unless audience.is_a?(String) && !audience.strip.empty?
+
+          web_identity_token(audience)
+        end
+
+        # Never dumps the STS client, which holds the AWS credentials.
+        def inspect
+          "#<#{self.class.name} region=#{@region.inspect}>"
+        end
+
+        private
+
+        def web_identity_token(audience)
           # No duration is sent, so STS applies its default lifetime.
-          response = @sts_client.get_web_identity_token(audience: [@audience], signing_algorithm: SIGNING_ALGORITHM)
+          response = @sts_client.get_web_identity_token(audience: [audience], signing_algorithm: SIGNING_ALGORITHM)
           token = response.web_identity_token
           raise Error, "sts:GetWebIdentityToken returned no token." unless token.is_a?(String) && !token.empty?
 
@@ -68,12 +85,6 @@ module WorkOS
         rescue => e
           raise Error, "sts:GetWebIdentityToken failed: #{e.class}: #{e.message}"
         end
-
-        def inspect
-          "#<#{self.class.name} audience=#{@audience.inspect}>"
-        end
-
-        private
 
         # GetWebIdentityToken is not served by the global STS endpoint, so
         # the client is pinned to the regional endpoint of its region, even
@@ -98,7 +109,7 @@ module WorkOS
 
           client
         rescue ::Aws::Errors::MissingRegionError
-          raise Error, "No AWS region. Pass one to aws_sts(audience, region), or set AWS_REGION."
+          raise Error, "No AWS region. Pass one to aws_sts(region), or set AWS_REGION."
         rescue ::Aws::Errors::InvalidRegionError => e
           raise Error, "The AWS region is not valid: #{e.message.lines.first.to_s.strip}"
         end

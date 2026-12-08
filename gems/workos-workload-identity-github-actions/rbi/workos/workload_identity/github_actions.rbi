@@ -16,15 +16,12 @@ module WorkOS
       MISSING_ENDPOINT = T.let(T.unsafe(nil), String)
       USER_AGENT = T.let(T.unsafe(nil), String)
 
-      sig { params(audience: String).returns(Provider) }
-      def self.github_actions(audience); end
+      sig { returns(Provider) }
+      def self.github_actions; end
 
       class Provider
-        sig { params(audience: String).void }
-        def initialize(audience); end
-
-        sig { returns(String) }
-        def call; end
+        sig { params(audience: String).returns(String) }
+        def call(audience:); end
       end
       private_constant :Provider
     end

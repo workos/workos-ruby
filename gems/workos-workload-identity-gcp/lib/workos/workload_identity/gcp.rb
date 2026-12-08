@@ -15,8 +15,10 @@ module WorkOS
     # Run, Cloud Functions and anything else with a metadata server.
     #
     # @example
-    #   provider = WorkOS::WorkloadIdentity::GCP.gcp_metadata("urn:workos:client:client_123")
-    #   credentials = WorkOS::WorkloadIdentity::Credentials.new(identity_token_provider: provider)
+    #   credentials = WorkOS::WorkloadIdentity::Credentials.new(
+    #     client_id: "client_123",
+    #     identity_token_provider: WorkOS::WorkloadIdentity::GCP.gcp_metadata
+    #   )
     module GCP
       # Raised when the metadata server cannot supply an identity token.
       class Error < StandardError; end
@@ -27,30 +29,33 @@ module WorkOS
       IDENTITY_PATH = "/computeMetadata/v1/instance/service-accounts/default/identity"
       USER_AGENT = "workos-workload-identity-gcp/#{VERSION}"
 
-      # @param audience [String] The audience to request the token for: the
-      #   audience of the client, `urn:workos:client:<client_id>`, which
-      #   WorkOS sets from the client ID.
-      # @return [#call] A provider: each call makes one HTTP GET to the
-      #   metadata server and returns the JWT. It keeps no cache and does not
-      #   retry.
-      def self.gcp_metadata(audience)
-        Provider.new(audience)
+      # The provider takes no audience here. The credentials know the client
+      # ID, so they pass the audience of the client,
+      # `urn:workos:client:<client_id>`, on each call.
+      #
+      # @return [#call] A provider: each `call(audience:)` makes one HTTP GET
+      #   to the metadata server and returns the JWT. It keeps no cache and
+      #   does not retry.
+      def self.gcp_metadata
+        Provider.new
       end
 
       class Provider
         # `base_url` exists for this gem's tests only. It is not an option:
         # the factory does not take it and no environment variable sets it.
-        def initialize(audience, base_url: METADATA_BASE_URL)
-          raise ArgumentError, "audience is required" unless audience.is_a?(String) && !audience.strip.empty?
-
-          @audience = audience.dup.freeze
+        def initialize(base_url: METADATA_BASE_URL)
           @base_url = base_url
         end
 
+        # @param audience [String] The audience to request the token for.
+        #   `WorkOS::WorkloadIdentity::Credentials` passes the audience of
+        #   the client, `urn:workos:client:<client_id>`.
         # @return [String] the service account's identity token
         # @raise [Error]
-        def call
-          response = get(URI.parse("#{@base_url}#{IDENTITY_PATH}?audience=#{URI.encode_www_form_component(@audience)}&format=full"))
+        def call(audience:)
+          raise ArgumentError, "audience is required" unless audience.is_a?(String) && !audience.strip.empty?
+
+          response = get(URI.parse("#{@base_url}#{IDENTITY_PATH}?audience=#{URI.encode_www_form_component(audience)}&format=full"))
           unless response.code == "200"
             raise Error, "The GCP metadata server answered the identity token request with HTTP #{response.code}."
           end

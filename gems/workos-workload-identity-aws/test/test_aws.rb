@@ -69,7 +69,12 @@ class AWSTest < Minitest::Test
   end
 
   def provider_with(sts, region = "us-east-1")
-    AWS.const_get(:Provider).new(AUDIENCE, region, sts_client: sts)
+    AWS.const_get(:Provider).new(region, sts_client: sts)
+  end
+
+  # One call, with the audience that the credentials of the WorkOS SDK pass.
+  def fetch(sts)
+    provider_with(sts).call(audience: AUDIENCE)
   end
 
   def sts_client_of(provider)
@@ -93,13 +98,13 @@ class AWSTest < Minitest::Test
   def test_WIF_AWS_01_calls_get_web_identity_token_with_the_audience_and_rs256_on_a_regional_endpoint
     sts = StubSTS.new
 
-    token = provider_with(sts).call
+    token = fetch(sts)
 
     assert_equal "aws-jwt", token
     assert_equal [{audience: ["urn:workos:client:client_123"], signing_algorithm: "RS256"}], sts.calls
 
     # The client the factory builds for us-east-1.
-    client = sts_client_of(AWS.aws_sts(AUDIENCE, "us-east-1"))
+    client = sts_client_of(AWS.aws_sts("us-east-1"))
     assert_kind_of Aws::STS::Client, client
     assert_respond_to client, :get_web_identity_token
     assert_equal "us-east-1", client.config.region
@@ -107,7 +112,7 @@ class AWSTest < Minitest::Test
     refute_equal "https://sts.amazonaws.com", endpoint_of(client)
 
     # With no region available, building the provider is an error.
-    error = assert_raises(AWS::Error) { AWS.aws_sts(AUDIENCE) }
+    error = assert_raises(AWS::Error) { AWS.aws_sts }
     assert_includes error.message, "region"
   end
 
@@ -118,7 +123,7 @@ class AWSTest < Minitest::Test
     )
     sts = StubSTS.new(token: "SECRET-AWS-JWT", error: denied)
 
-    error = assert_raises(AWS::Error) { provider_with(sts).call }
+    error = assert_raises(AWS::Error) { fetch(sts) }
 
     assert_includes error.message, "sts:GetWebIdentityToken"
     assert_includes error.message, "AccessDenied"
@@ -130,7 +135,7 @@ class AWSTest < Minitest::Test
 
   def test_the_region_falls_back_to_what_the_aws_sdk_resolves
     with_env("AWS_REGION" => "eu-west-1") do
-      client = sts_client_of(AWS.aws_sts(AUDIENCE))
+      client = sts_client_of(AWS.aws_sts)
 
       assert_equal "eu-west-1", client.config.region
       assert_equal "https://sts.eu-west-1.amazonaws.com", endpoint_of(client)
@@ -141,18 +146,18 @@ class AWSTest < Minitest::Test
     with_env("AWS_STS_REGIONAL_ENDPOINTS" => "legacy") do
       assert_equal "https://sts.amazonaws.com", endpoint_of(Aws::STS::Client.new(region: "us-east-1"))
 
-      assert_equal "https://sts.us-east-1.amazonaws.com", endpoint_of(sts_client_of(AWS.aws_sts(AUDIENCE, "us-east-1")))
+      assert_equal "https://sts.us-east-1.amazonaws.com", endpoint_of(sts_client_of(AWS.aws_sts("us-east-1")))
     end
   end
 
   def test_a_global_pseudo_region_is_rejected
-    error = assert_raises(AWS::Error) { AWS.aws_sts(AUDIENCE, "aws-global") }
+    error = assert_raises(AWS::Error) { AWS.aws_sts("aws-global") }
 
     assert_includes error.message, "aws-global"
   end
 
   def test_an_invalid_region_is_a_one_line_error
-    error = assert_raises(AWS::Error) { AWS.aws_sts(AUDIENCE, "not a region") }
+    error = assert_raises(AWS::Error) { AWS.aws_sts("not a region") }
 
     assert_equal 1, error.message.lines.size
   end
@@ -161,7 +166,7 @@ class AWSTest < Minitest::Test
     sts = StubSTS.new
     provider = provider_with(sts)
 
-    3.times { provider.call }
+    3.times { provider.call(audience: AUDIENCE) }
 
     assert_equal 3, sts.calls.size
     assert_same sts, sts_client_of(provider)
@@ -170,7 +175,7 @@ class AWSTest < Minitest::Test
   def test_the_aws_sdk_does_not_retry_because_the_workos_sdk_retries_the_provider
     assert_operator Aws::STS::Client.new(region: "us-east-1").config.max_attempts, :>, 1
 
-    config = sts_client_of(AWS.aws_sts(AUDIENCE, "us-east-1")).config
+    config = sts_client_of(AWS.aws_sts("us-east-1")).config
 
     assert_equal 1, config.max_attempts
     assert_equal 0, config.retry_limit
@@ -182,7 +187,7 @@ class AWSTest < Minitest::Test
     {"Throttling" => 400, "InternalFailure" => 500, "ServiceUnavailable" => 503}.each do |code, status|
       sts = FailingSTS.new(status, code)
       error = with_env("AWS_ENDPOINT_URL_STS" => sts.url) do
-        assert_raises(AWS::Error) { AWS.aws_sts(AUDIENCE, "us-east-1").call }
+        assert_raises(AWS::Error) { AWS.aws_sts("us-east-1").call(audience: AUDIENCE) }
       end
 
       assert_includes error.message, "sts:GetWebIdentityToken failed with #{code}"
@@ -197,7 +202,7 @@ class AWSTest < Minitest::Test
     assert_operator defaults.http_open_timeout, :>, 10
     assert_operator defaults.http_read_timeout, :>, 10
 
-    config = sts_client_of(AWS.aws_sts(AUDIENCE, "us-east-1")).config
+    config = sts_client_of(AWS.aws_sts("us-east-1")).config
 
     assert_equal 10, AWS::HTTP_TIMEOUT
     assert_equal 10, config.http_open_timeout
@@ -207,28 +212,62 @@ class AWSTest < Minitest::Test
   def test_no_duration_is_sent_so_sts_applies_its_default
     sts = StubSTS.new
 
-    provider_with(sts).call
+    fetch(sts)
 
     refute sts.calls.first.key?(:duration_seconds)
   end
 
   def test_a_response_without_a_token_and_a_non_service_failure_name_the_call
-    empty = assert_raises(AWS::Error) { provider_with(StubSTS.new(token: "")).call }
+    empty = assert_raises(AWS::Error) { fetch(StubSTS.new(token: "")) }
     assert_includes empty.message, "sts:GetWebIdentityToken"
 
     network = assert_raises(AWS::Error) do
-      provider_with(StubSTS.new(error: Seahorse::Client::NetworkingError.new(SocketError.new("no route")))).call
+      fetch(StubSTS.new(error: Seahorse::Client::NetworkingError.new(SocketError.new("no route"))))
     end
     assert_includes network.message, "sts:GetWebIdentityToken"
+
+    # An argument error from the AWS SDK is a failure of the call too.
+    invalid = assert_raises(AWS::Error) { fetch(StubSTS.new(error: ArgumentError.new("parameter validator found 1 error"))) }
+    assert_includes invalid.message, "sts:GetWebIdentityToken failed: ArgumentError"
   end
 
-  def test_an_audience_is_required
-    assert_raises(ArgumentError) { AWS.aws_sts(nil, "us-east-1") }
-    assert_raises(ArgumentError) { AWS.aws_sts("", "us-east-1") }
+  # The factory takes no audience. The credentials of the WorkOS SDK know the
+  # client ID, so they pass the audience of the client on each call. They pass
+  # it to a provider whose `call` takes an `audience:` keyword, which is what
+  # the second assertion fixes.
+  def test_the_audience_comes_with_each_call_as_a_keyword
+    sts = StubSTS.new
+    provider = provider_with(sts)
+
+    assert_equal(-1, AWS.method(:aws_sts).arity)
+    assert_equal [[:opt, :region]], AWS.method(:aws_sts).parameters
+    assert_equal [[:keyreq, :audience]], provider.method(:call).parameters
+
+    provider.call(audience: "urn:workos:client:client_a")
+    provider.call(audience: "urn:workos:client:client_b")
+
+    assert_equal [["urn:workos:client:client_a"], ["urn:workos:client:client_b"]], sts.calls.map { |call| call[:audience] }
   end
 
-  def test_inspect_does_not_dump_the_sts_client
-    assert_equal '#<WorkOS::WorkloadIdentity::AWS::Provider audience="urn:workos:client:client_123">', AWS.aws_sts(AUDIENCE, "us-east-1").inspect
+  def test_an_audience_is_required_and_no_request_is_made_without_one
+    sts = StubSTS.new
+    provider = provider_with(sts)
+
+    assert_raises(ArgumentError) { provider.call }
+    [nil, "", " "].each do |audience|
+      error = assert_raises(ArgumentError, audience.inspect) { provider.call(audience: audience) }
+
+      assert_equal "audience is required", error.message
+    end
+    assert_empty sts.calls
+  end
+
+  def test_inspect_names_the_region_and_does_not_dump_the_sts_client
+    assert_equal '#<WorkOS::WorkloadIdentity::AWS::Provider region="us-east-1">', AWS.aws_sts("us-east-1").inspect
+
+    with_env("AWS_REGION" => "eu-west-1") do
+      assert_equal '#<WorkOS::WorkloadIdentity::AWS::Provider region="eu-west-1">', AWS.aws_sts.inspect
+    end
   end
 
   # A provider is anything that responds to `call`; nothing here needs the
@@ -236,7 +275,7 @@ class AWSTest < Minitest::Test
   def test_loads_and_works_without_the_workos_sdk
     refute defined?(WorkOS::BaseClient)
     refute defined?(WorkOS::Client)
-    assert_respond_to AWS.aws_sts(AUDIENCE, "us-east-1"), :call
+    assert_respond_to AWS.aws_sts("us-east-1"), :call
     assert_match(/\A\d+\.\d+\.\d+\z/, AWS::VERSION)
   end
 end

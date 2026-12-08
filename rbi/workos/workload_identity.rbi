@@ -9,6 +9,8 @@ module WorkOS
     ENVIRONMENT_HEADER = T.let(T.unsafe(nil), String)
     GRANT_TYPE = T.let(T.unsafe(nil), String)
     DEFAULT_RESOURCE = T.let(T.unsafe(nil), String)
+    DEFAULT_TOKEN_URL = T.let(T.unsafe(nil), String)
+    AUDIENCE_PREFIX = T.let(T.unsafe(nil), String)
     REFRESH_THRESHOLD = T.let(T.unsafe(nil), Integer)
     REFRESH_FRACTION = T.let(T.unsafe(nil), Float)
     DEFAULT_LIFETIME = T.let(T.unsafe(nil), Integer)

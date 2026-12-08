@@ -637,10 +637,11 @@ class WorkloadIdentityTest < Minitest::Test
       get_widgets(client_for)
       assert_equal ["Bearer access-1"], bearers
 
-      # (b) No token URL.
-      error = assert_raises(WorkOS::WorkloadIdentityError) { credentials(token_url: nil) }
+      # (b) No client ID. The conformance case names the token URL here, but
+      # the token URL has a default in this SDK, so it is never missing.
+      error = assert_raises(WorkOS::WorkloadIdentityError) { credentials(client_id: nil) }
       assert_equal "invalid_configuration", error.code
-      assert_equal "token_url is required", error.description
+      assert_equal "client_id is required", error.description
 
       # (c) Valid credentials whose exchange fails.
       reset_mocks
@@ -753,15 +754,14 @@ class WorkloadIdentityTest < Minitest::Test
       assert_equal "invalid_configuration", error.code
       assert_equal "client_id is required", error.description
 
-      # (e) Same environment, no token URL.
-      error = assert_raises(WorkOS::WorkloadIdentityError) do
-        WorkOS::WorkloadIdentity::Credentials.new(
-          identity_token_provider: -> { "assertion-1" },
-          client_id: "client_explicit"
-        )
-      end
-      assert_equal "invalid_configuration", error.code
-      assert_equal "token_url is required", error.description
+      # (e) Same environment, no token URL. The credentials use the built-in
+      # default. They do not read the variable. The conformance case expects
+      # an error here; this SDK has a default token URL.
+      defaulted = WorkOS::WorkloadIdentity::Credentials.new(
+        identity_token_provider: -> { "assertion-1" },
+        client_id: "client_explicit"
+      )
+      assert_equal "https://signin.workos.com/oauth2/token", defaulted.token_url
     end
   end
 
@@ -914,7 +914,6 @@ class WorkloadIdentityTest < Minitest::Test
   def test_missing_settings_are_configuration_errors_naming_the_field
     {
       client_id: "client_id is required",
-      token_url: "token_url is required",
       identity_token_provider: "identity_token_provider is required and must respond to call"
     }.each do |field, description|
       error = assert_raises(WorkOS::WorkloadIdentityError) { credentials(field => nil) }
@@ -926,6 +925,176 @@ class WorkloadIdentityTest < Minitest::Test
 
     error = assert_raises(WorkOS::WorkloadIdentityError) { credentials(token_url: "not a url") }
     assert_equal "token_url must be an absolute https URL", error.description
+  end
+
+  # -- The token URL has a default --------------------------------------------
+  #
+  # One WorkOS token endpoint serves every environment, so a caller does not
+  # have to set the URL.
+
+  DEFAULT_TOKEN_URL = "https://signin.workos.com/oauth2/token"
+
+  def test_the_token_url_defaults_to_the_workos_token_endpoint
+    assert_equal DEFAULT_TOKEN_URL, WorkOS::WorkloadIdentity::DEFAULT_TOKEN_URL
+
+    [{}, {token_url: nil}, {token_url: ""}, {token_url: "  "}].each do |setting|
+      defaulted = WorkOS::WorkloadIdentity::Credentials.new(
+        client_id: CLIENT_ID,
+        identity_token_provider: -> { "assertion-1" },
+        **setting
+      )
+
+      assert_equal DEFAULT_TOKEN_URL, defaulted.token_url, setting.inspect
+      assert_includes defaulted.inspect, DEFAULT_TOKEN_URL
+    end
+  end
+
+  def test_the_exchange_goes_to_the_default_token_url_when_none_is_set
+    stub_token_endpoint(url: DEFAULT_TOKEN_URL)
+    stub_api
+
+    get_widgets(client_for(credentials(token_url: nil)))
+
+    assert_equal 1, @token_requests.size, "the POST did not go to the default token URL"
+    assert_equal ["Bearer access-1"], bearers
+  end
+
+  def test_a_token_url_that_is_set_replaces_the_default
+    stub_token_endpoint
+    stub_api
+
+    get_widgets(client_for)
+
+    assert_equal 1, @token_requests.size, "the POST did not go to the token URL that was set"
+    assert_not_requested :any, DEFAULT_TOKEN_URL
+  end
+
+  # -- The audience comes from the client ID ----------------------------------
+  #
+  # The token endpoint accepts an identity token only for the audience of the
+  # client, `urn:workos:client:<client_id>`. The credentials know the client
+  # ID, so they give that audience to each provider that takes one.
+
+  AUDIENCE = "urn:workos:client:client_wif_test"
+
+  # A stand-in for a platform provider: an object whose `call` takes the
+  # audience as a keyword.
+  class AudienceProvider
+    def initialize(seen)
+      @seen = seen
+    end
+
+    def call(audience:)
+      @seen << audience
+      "assertion-1"
+    end
+  end
+
+  class PlainProvider
+    def call
+      "assertion-1"
+    end
+  end
+
+  # An object that answers `call` but gives no Method object for it:
+  # `method(:call)` asks with `include_private` set, and raises NameError.
+  class UndescribedProvider
+    def respond_to_missing?(name, include_private = false)
+      (name == :call && !include_private) || super
+    end
+
+    def method_missing(name, *arguments)
+      (name == :call && arguments.empty?) ? "assertion-1" : super
+    end
+  end
+
+  def recording_provider(audience:)
+    @seen_audiences << audience
+    "assertion-1"
+  end
+
+  def plain_provider
+    "assertion-1"
+  end
+
+  def test_the_audience_is_the_client_id_after_the_workos_prefix
+    assert_equal "urn:workos:client:", WorkOS::WorkloadIdentity::AUDIENCE_PREFIX
+    assert_equal AUDIENCE, credentials.audience
+    assert_equal "urn:workos:client:client_abc", credentials(client_id: " client_abc ").audience
+    assert_predicate credentials.audience, :frozen?
+  end
+
+  def test_a_provider_that_takes_an_audience_gets_the_audience_of_the_client
+    stub_token_endpoint
+    stub_api
+    seen = @seen_audiences = []
+    providers = {
+      "an object" => AudienceProvider.new(seen),
+      "a lambda" => ->(audience:) { (seen << audience) && "assertion-1" },
+      "a lambda with a default" => ->(audience: nil) { (seen << audience) && "assertion-1" },
+      "a lambda that takes any keyword" => ->(**options) { (seen << options[:audience]) && "assertion-1" },
+      "a proc" => proc { |audience:| (seen << audience) && "assertion-1" },
+      "a Method object" => method(:recording_provider)
+    }
+
+    providers.each do |name, provider|
+      seen.clear
+
+      get_widgets(client_for(credentials(identity_token_provider: provider)))
+
+      assert_equal [AUDIENCE], seen, name
+    end
+    assert_equal providers.size, @token_requests.size
+  end
+
+  def test_a_provider_that_takes_no_audience_is_called_with_no_arguments
+    stub_token_endpoint
+    stub_api
+    providers = {
+      "a lambda" => -> { "assertion-1" },
+      "a proc" => proc { "assertion-1" },
+      "an object" => PlainProvider.new,
+      "a Method object" => method(:plain_provider),
+      "a lambda with another keyword" => ->(region: "us-east-1") { "assertion-#{region.empty? ? 0 : 1}" },
+      "a lambda that takes any positional argument" => ->(*arguments) { "assertion-#{arguments.size + 1}" },
+      "an object with no call method to describe" => UndescribedProvider.new,
+      "token_env" => WorkOS::WorkloadIdentity.token_env("WORKOS_TEST_IDENTITY_TOKEN")
+    }
+
+    with_env("WORKOS_TEST_IDENTITY_TOKEN" => "assertion-1") do
+      providers.each do |name, provider|
+        count = @token_requests.size
+
+        get_widgets(client_for(credentials(identity_token_provider: provider)))
+
+        assert_equal count + 1, @token_requests.size, name
+        assert_equal "assertion-1", form_of(@token_requests.last)["assertion"], name
+      end
+    end
+  end
+
+  def test_the_audience_is_passed_again_on_every_attempt
+    stub_token_endpoint { |count| (count < 3) ? {status: 503, body: "{}"} : issue_token }
+    stub_api
+    seen = []
+    provider = ->(audience:) { (seen << audience) && "assertion-#{seen.size}" }
+
+    get_widgets(client_for(credentials(identity_token_provider: provider)))
+
+    assert_equal [AUDIENCE] * 3, seen
+    assert_equal %w[assertion-1 assertion-2 assertion-3], @token_requests.map { |request| form_of(request)["assertion"] }
+  end
+
+  def test_the_audience_never_goes_to_the_token_endpoint_as_a_form_field
+    stub_token_endpoint
+    stub_api
+
+    get_widgets(client_for(credentials(identity_token_provider: ->(audience:) { "assertion-for-#{audience.size}" })))
+
+    form = form_of(@token_requests.last)
+    refute form.key?("audience")
+    assert_equal "https://api.workos.com", form["resource"]
+    assert_equal CLIENT_ID, form["client_id"]
   end
 
   # -- The token URL is https only -----------------------------------------
@@ -1368,7 +1537,7 @@ class WorkloadIdentityTest < Minitest::Test
       ],
       "github-actions gem" => [
         "require 'workos-workload-identity-github-actions'",
-        "WorkOS::WorkloadIdentity::GitHubActions.github_actions('urn:workos:client:client_wif_test')"
+        "WorkOS::WorkloadIdentity::GitHubActions.github_actions"
       ]
     }
     assert File.directory?(provider_lib), "expected the provider gem at #{provider_lib}"
@@ -1398,6 +1567,51 @@ class WorkloadIdentityTest < Minitest::Test
         assert_equal "ok", output, "#{name}, #{order}"
       end
     end
+  end
+
+  # The one place where the SDK and a real provider gem run together. The
+  # credentials must find the `audience:` keyword of the provider and pass the
+  # audience of the client, and the provider must request the token for that
+  # audience. Checked in a fresh interpreter, against a local stand-in for the
+  # GitHub Actions token endpoint.
+  def test_the_credentials_pass_the_audience_of_the_client_to_a_provider_gem
+    lib = File.expand_path("../../lib", __dir__)
+    provider_lib = File.expand_path("../../gems/workos-workload-identity-github-actions/lib", __dir__)
+    script = <<~RUBY
+      require "workos"
+      require "workos-workload-identity-github-actions"
+      credentials = WorkOS::WorkloadIdentity::Credentials.new(
+        client_id: "client_wif_test",
+        identity_token_provider: WorkOS::WorkloadIdentity::GitHubActions.github_actions
+      )
+      print credentials.send(:identity_token)
+    RUBY
+    body = '{"value": "gha-jwt"}'
+    request_lines = Queue.new
+    server = TCPServer.new("127.0.0.1", 0)
+    responder = Thread.new do
+      socket = server.accept
+      request_lines << socket.gets.to_s.chomp
+      nil while (line = socket.gets) && line != "\r\n"
+      socket.write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}")
+      socket.close
+    end
+    responder.report_on_exception = false
+    environment = {
+      "ACTIONS_ID_TOKEN_REQUEST_URL" => "http://127.0.0.1:#{server.addr[1]}/token?api-version=2.0",
+      "ACTIONS_ID_TOKEN_REQUEST_TOKEN" => "gha-request-token",
+      "http_proxy" => nil,
+      "HTTP_PROXY" => nil
+    }
+
+    output, status = Open3.capture2e(environment, RbConfig.ruby, "-I", lib, "-I", provider_lib, "-e", script)
+
+    assert status.success?, output
+    assert_equal "gha-jwt", output
+    assert_equal "GET /token?api-version=2.0&audience=urn%3Aworkos%3Aclient%3Aclient_wif_test HTTP/1.1", request_lines.pop(timeout: 5)
+  ensure
+    responder&.kill
+    server&.close
   end
 
   # -- The API key as client secret ------------------------------------------

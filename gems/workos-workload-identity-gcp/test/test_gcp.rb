@@ -22,16 +22,21 @@ class GCPTest < Minitest::Test
     server
   end
 
-  # The factory takes an audience and nothing else. The metadata base URL is
-  # pointed at the mock through the provider's internal setting.
-  def provider_for(server, audience = AUDIENCE)
-    GCP.const_get(:Provider).new(audience, base_url: server.url)
+  # The factory takes no arguments. The metadata base URL is pointed at the
+  # mock through the provider's internal setting.
+  def provider_for(server)
+    GCP.const_get(:Provider).new(base_url: server.url)
+  end
+
+  # One call, with the audience that the credentials of the WorkOS SDK pass.
+  def fetch(server, audience = AUDIENCE)
+    provider_for(server).call(audience: audience)
   end
 
   def test_WIF_GCP_01_gets_the_metadata_identity_url_and_returns_the_body
     server = mock { [200, {"Content-Type" => "application/text"}, "gcp-jwt\n"] }
 
-    token = provider_for(server).call
+    token = fetch(server)
 
     assert_equal "gcp-jwt", token
     assert_equal 1, server.requests.size
@@ -43,34 +48,53 @@ class GCPTest < Minitest::Test
 
   def test_WIF_GCP_02_a_non_200_or_an_empty_body_is_an_error_and_no_redirect_is_followed
     not_found = mock { [404, {}, "not found"] }
-    error = assert_raises(GCP::Error) { provider_for(not_found).call }
+    error = assert_raises(GCP::Error) { fetch(not_found) }
     assert_includes error.message, "404"
 
     empty = mock { [200, {}, " \n"] }
-    assert_raises(GCP::Error) { provider_for(empty).call }
+    assert_raises(GCP::Error) { fetch(empty) }
 
     elsewhere = mock { [200, {}, "stolen-jwt"] }
     redirect = mock { [302, {"Location" => "#{elsewhere.url}#{IDENTITY_PATH}"}, ""] }
-    error = assert_raises(GCP::Error) { provider_for(redirect).call }
+    error = assert_raises(GCP::Error) { fetch(redirect) }
     assert_includes error.message, "302"
     assert_equal 1, redirect.requests.size
     assert_empty elsewhere.requests
   end
 
-  def test_the_factory_targets_the_metadata_server_and_takes_only_an_audience
-    provider = GCP.gcp_metadata(AUDIENCE)
+  def test_the_factory_targets_the_metadata_server_and_takes_no_arguments
+    provider = GCP.gcp_metadata
 
     assert_respond_to provider, :call
     assert_equal "http://metadata.google.internal", provider.instance_variable_get(:@base_url)
-    assert_equal 1, GCP.method(:gcp_metadata).arity
+    assert_equal 0, GCP.method(:gcp_metadata).arity
   end
 
   def test_the_audience_is_percent_encoded
     server = mock { [200, {}, "gcp-jwt"] }
 
-    provider_for(server, "api://workos/a b&c=d").call
+    fetch(server, "api://workos/a b&c=d")
 
     assert_equal "#{IDENTITY_PATH}?audience=api%3A%2F%2Fworkos%2Fa+b%26c%3Dd&format=full", server.requests.first.target
+  end
+
+  # The factory takes no audience. The credentials of the WorkOS SDK know the
+  # client ID, so they pass the audience of the client on each call. They pass
+  # it to a provider whose `call` takes an `audience:` keyword, which is what
+  # the first assertion fixes.
+  def test_the_audience_comes_with_each_call_as_a_keyword
+    server = mock { [200, {}, "gcp-jwt"] }
+    provider = provider_for(server)
+
+    assert_equal [[:keyreq, :audience]], provider.method(:call).parameters
+
+    provider.call(audience: "urn:workos:client:client_a")
+    provider.call(audience: "urn:workos:client:client_b")
+
+    assert_equal(
+      ["#{IDENTITY_PATH}?audience=urn%3Aworkos%3Aclient%3Aclient_a&format=full", "#{IDENTITY_PATH}?audience=urn%3Aworkos%3Aclient%3Aclient_b&format=full"],
+      server.requests.map(&:target)
+    )
   end
 
   def test_an_unreachable_metadata_server_is_an_error_without_the_token
@@ -79,7 +103,7 @@ class GCPTest < Minitest::Test
     closed.close
     @servers.delete(closed)
 
-    error = assert_raises(GCP::Error) { GCP.const_get(:Provider).new(AUDIENCE, base_url: url).call }
+    error = assert_raises(GCP::Error) { GCP.const_get(:Provider).new(base_url: url).call(audience: AUDIENCE) }
 
     assert_includes error.message, "could not be reached"
   end
@@ -92,7 +116,7 @@ class GCPTest < Minitest::Test
     server = mock { [200, {}, "gcp-jwt"] }
     ENV["http_proxy"] = "http://127.0.0.1:1"
 
-    assert_equal "gcp-jwt", provider_for(server).call
+    assert_equal "gcp-jwt", fetch(server)
   ensure
     ENV.delete("http_proxy")
   end
@@ -104,7 +128,7 @@ class GCPTest < Minitest::Test
     ENV["http_proxy"] = "http://proxy.example.test:3128"
 
     connections = NoNetwork.record do
-      error = assert_raises(GCP::Error) { GCP.gcp_metadata(AUDIENCE).call }
+      error = assert_raises(GCP::Error) { GCP.gcp_metadata.call(audience: AUDIENCE) }
       assert_includes error.message, "could not be reached"
     end
 
@@ -118,9 +142,17 @@ class GCPTest < Minitest::Test
     ENV.delete("http_proxy")
   end
 
-  def test_an_audience_is_required
-    assert_raises(ArgumentError) { GCP.gcp_metadata(nil) }
-    assert_raises(ArgumentError) { GCP.gcp_metadata("") }
+  def test_an_audience_is_required_and_no_request_is_made_without_one
+    server = mock { [200, {}, "gcp-jwt"] }
+    provider = provider_for(server)
+
+    assert_raises(ArgumentError) { provider.call }
+    [nil, "", " "].each do |audience|
+      error = assert_raises(ArgumentError, audience.inspect) { provider.call(audience: audience) }
+
+      assert_equal "audience is required", error.message
+    end
+    assert_empty server.requests
   end
 
   # A provider is anything that responds to `call`; nothing here needs the

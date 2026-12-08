@@ -13,6 +13,10 @@ module WorkOS
       sig { returns(String) }
       def token_url; end
 
+      # The audience of the client: `urn:workos:client:<client_id>`.
+      sig { returns(String) }
+      def audience; end
+
       # Optional: nil when no environment ID, or an empty one, was passed.
       sig { returns(T.nilable(String)) }
       def environment_id; end

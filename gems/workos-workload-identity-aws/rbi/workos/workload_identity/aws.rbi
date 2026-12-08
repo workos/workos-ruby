@@ -13,15 +13,15 @@ module WorkOS
       SIGNING_ALGORITHM = T.let(T.unsafe(nil), String)
       HTTP_TIMEOUT = T.let(T.unsafe(nil), Integer)
 
-      sig { params(audience: String, region: T.nilable(String)).returns(Provider) }
-      def self.aws_sts(audience, region = nil); end
+      sig { params(region: T.nilable(String)).returns(Provider) }
+      def self.aws_sts(region = nil); end
 
       class Provider
-        sig { params(audience: String, region: T.nilable(String), sts_client: T.untyped).void }
-        def initialize(audience, region = nil, sts_client: nil); end
+        sig { params(region: T.nilable(String), sts_client: T.untyped).void }
+        def initialize(region = nil, sts_client: nil); end
 
-        sig { returns(String) }
-        def call; end
+        sig { params(audience: String).returns(String) }
+        def call(audience:); end
 
         sig { returns(String) }
         def inspect; end

@@ -15,15 +15,15 @@ module WorkOS
       IDENTITY_PATH = T.let(T.unsafe(nil), String)
       USER_AGENT = T.let(T.unsafe(nil), String)
 
-      sig { params(audience: String).returns(Provider) }
-      def self.gcp_metadata(audience); end
+      sig { returns(Provider) }
+      def self.gcp_metadata; end
 
       class Provider
-        sig { params(audience: String, base_url: String).void }
-        def initialize(audience, base_url: T.unsafe(nil)); end
+        sig { params(base_url: String).void }
+        def initialize(base_url: T.unsafe(nil)); end
 
-        sig { returns(String) }
-        def call; end
+        sig { params(audience: String).returns(String) }
+        def call(audience:); end
       end
       private_constant :Provider
     end

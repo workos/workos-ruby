@@ -19,15 +19,14 @@ require "workos-workload-identity-gcp"
 
 credentials = WorkOS::WorkloadIdentity::Credentials.new(
   client_id: "client_...",
-  token_url: "https://.../oauth2/token",
   environment_id: "environment_...",
-  identity_token_provider: WorkOS::WorkloadIdentity::GCP.gcp_metadata("urn:workos:client:client_...")
+  identity_token_provider: WorkOS::WorkloadIdentity::GCP.gcp_metadata
 )
 
 client = WorkOS::Client.new(credentials: credentials)
 ```
 
-The argument is the audience the token is requested for. That is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
+The provider takes no audience. The credentials pass the audience of the client, `urn:workos:client:<client_id>`, to the provider on each call.
 
 Each call makes one HTTP GET to the metadata server (`metadata.google.internal`), for the default service account. The provider keeps no cache and does not retry; the SDK does both.
 

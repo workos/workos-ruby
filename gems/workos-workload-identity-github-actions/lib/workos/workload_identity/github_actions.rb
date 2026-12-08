@@ -17,8 +17,10 @@ module WorkOS
     # The workflow or job must grant `permissions: id-token: write`.
     #
     # @example
-    #   provider = WorkOS::WorkloadIdentity::GitHubActions.github_actions("urn:workos:client:client_123")
-    #   credentials = WorkOS::WorkloadIdentity::Credentials.new(identity_token_provider: provider)
+    #   credentials = WorkOS::WorkloadIdentity::Credentials.new(
+    #     client_id: "client_123",
+    #     identity_token_provider: WorkOS::WorkloadIdentity::GitHubActions.github_actions
+    #   )
     module GitHubActions
       # Raised when GitHub Actions cannot supply an identity token.
       class Error < StandardError; end
@@ -31,31 +33,31 @@ module WorkOS
         "Add `permissions: id-token: write` to the workflow or job."
       USER_AGENT = "workos-workload-identity-github-actions/#{VERSION}"
 
-      # @param audience [String] The audience to request the token for: the
-      #   audience of the client, `urn:workos:client:<client_id>`, which
-      #   WorkOS sets from the client ID.
-      # @return [#call] A provider: each call makes one HTTP GET and returns
-      #   the JWT. It keeps no cache and does not retry.
-      def self.github_actions(audience)
-        Provider.new(audience)
+      # The provider takes no audience here. The credentials know the client
+      # ID, so they pass the audience of the client,
+      # `urn:workos:client:<client_id>`, on each call.
+      #
+      # @return [#call] A provider: each `call(audience:)` makes one HTTP GET
+      #   and returns the JWT. It keeps no cache and does not retry.
+      def self.github_actions
+        Provider.new
       end
 
       class Provider
-        def initialize(audience)
-          raise ArgumentError, "audience is required" unless audience.is_a?(String) && !audience.strip.empty?
-
-          @audience = audience.dup.freeze
-        end
-
+        # @param audience [String] The audience to request the token for.
+        #   `WorkOS::WorkloadIdentity::Credentials` passes the audience of
+        #   the client, `urn:workos:client:<client_id>`.
         # @return [String] the GitHub Actions OIDC token
         # @raise [Error]
-        def call
+        def call(audience:)
+          raise ArgumentError, "audience is required" unless audience.is_a?(String) && !audience.strip.empty?
+
           # Both are read on every call.
           url = ENV[REQUEST_URL_ENV].to_s
           request_token = ENV[REQUEST_TOKEN_ENV].to_s
           raise Error, MISSING_ENDPOINT if url.empty? || request_token.empty?
 
-          response = get(endpoint(url), request_token)
+          response = get(endpoint(url, audience), request_token)
           unless response.code == "200"
             raise Error, "The GitHub Actions OIDC token request failed with HTTP #{response.code}."
           end
@@ -72,7 +74,7 @@ module WorkOS
 
         # The request URL already has a query string; the audience is added
         # to it, never put in its place.
-        def endpoint(url)
+        def endpoint(url, audience)
           uri = begin
             URI.parse(url)
           rescue URI::InvalidURIError
@@ -82,8 +84,8 @@ module WorkOS
             raise Error, "#{REQUEST_URL_ENV} is not an http or https URL."
           end
 
-          audience = "audience=#{URI.encode_www_form_component(@audience)}"
-          uri.query = [uri.query, audience].compact.reject(&:empty?).join("&")
+          parameter = "audience=#{URI.encode_www_form_component(audience)}"
+          uri.query = [uri.query, parameter].compact.reject(&:empty?).join("&")
           uri
         end
 
