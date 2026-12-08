@@ -77,7 +77,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_applications(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
