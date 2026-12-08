@@ -60,7 +60,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_organization_memberships(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -255,7 +255,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_organization_membership_groups(
           om_id: om_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,

@@ -21,6 +21,18 @@ module WorkOS
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def description=(value); end
 
+    sig { returns(T.nilable(String)) }
+    def permissions_enforcement; end
+
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
+    def permissions_enforcement=(value); end
+
+    sig { returns(T.nilable(T::Array[String])) }
+    def allowed_auth_methods; end
+
+    sig { params(value: T.nilable(T::Array[String])).returns(T.nilable(T::Array[String])) }
+    def allowed_auth_methods=(value); end
+
     sig { returns(T.nilable(T::Array[T.any(WorkOS::AgentBlueprintsCreateRequestPermission, String)])) }
     def permissions; end
 
