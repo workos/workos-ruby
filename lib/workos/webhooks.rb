@@ -40,7 +40,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_webhook_endpoints(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
