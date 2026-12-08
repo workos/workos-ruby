@@ -158,6 +158,35 @@ module WorkOS
       uri
     end
 
+    # A connection to `host`, through `proxy_uri` when there is one. The
+    # workload identity token exchange builds its connection here too, so a
+    # proxy means the same thing for both.
+    #
+    # This method passes the proxy arguments only when there is a proxy. An
+    # explicit nil proxy address turns off Net::HTTP's default lookup of the
+    # `http_proxy` environment variable.
+    #
+    # @api private
+    # @param proxy_uri [URI::HTTP, nil] A proxy, as {parse_proxy} returns it.
+    # @return [Net::HTTP] not yet started
+    def self.build_http(host, port, proxy_uri)
+      return Net::HTTP.new(host, port) unless proxy_uri
+
+      Net::HTTP.new(
+        host,
+        port,
+        proxy_uri.hostname,
+        proxy_uri.port,
+        decode_proxy_credential(proxy_uri.user),
+        decode_proxy_credential(proxy_uri.password)
+      )
+    end
+
+    def self.decode_proxy_credential(value)
+      value && URI.decode_uri_component(value)
+    end
+    private_class_method :decode_proxy_credential
+
     # The API key, for a request that sends it in the body as `client_secret`:
     # the sign-in calls on `/user_management/authenticate` and the SSO token
     # exchange on `/sso/token`.
@@ -428,24 +457,8 @@ module WorkOS
       http
     end
 
-    # Only pass proxy arguments when a proxy was configured. Passing an
-    # explicit nil proxy address would turn off Net::HTTP's default lookup
-    # of the `http_proxy` environment variable.
     def build_http(uri)
-      return Net::HTTP.new(uri.host, uri.port) unless @proxy_uri
-
-      Net::HTTP.new(
-        uri.host,
-        uri.port,
-        @proxy_uri.hostname,
-        @proxy_uri.port,
-        decode_proxy_credential(@proxy_uri.user),
-        decode_proxy_credential(@proxy_uri.password)
-      )
-    end
-
-    def decode_proxy_credential(value)
-      value && URI.decode_uri_component(value)
+      BaseClient.build_http(uri.host, uri.port, @proxy_uri)
     end
 
     # Evicts this client's pooled connections to the host, at every timeout.

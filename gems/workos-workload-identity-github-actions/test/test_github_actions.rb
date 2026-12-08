@@ -5,7 +5,7 @@ require "test_helper"
 
 class GitHubActionsTest < Minitest::Test
   GitHubActions = WorkOS::WorkloadIdentity::GitHubActions
-  AUDIENCE = "https://api.workos.com"
+  AUDIENCE = "urn:workos:client:client_123"
   ENV_NAMES = %w[ACTIONS_ID_TOKEN_REQUEST_URL ACTIONS_ID_TOKEN_REQUEST_TOKEN].freeze
 
   def setup
@@ -39,7 +39,7 @@ class GitHubActionsTest < Minitest::Test
     assert_equal 1, server.requests.size
     request = server.requests.first
     assert_equal "GET", request.method
-    assert_equal "/token?api-version=2.0&audience=https%3A%2F%2Fapi.workos.com", request.target
+    assert_equal "/token?api-version=2.0&audience=urn%3Aworkos%3Aclient%3Aclient_123", request.target
     assert_equal "Bearer gha-request-token", request.headers["authorization"]
     assert_equal "application/json", request.headers["accept"]
   end
@@ -89,7 +89,7 @@ class GitHubActionsTest < Minitest::Test
 
     GitHubActions.github_actions(AUDIENCE).call
 
-    assert_equal "/token?audience=https%3A%2F%2Fapi.workos.com", server.requests.first.target
+    assert_equal "/token?audience=urn%3Aworkos%3Aclient%3Aclient_123", server.requests.first.target
   end
 
   def test_a_non_200_names_the_status

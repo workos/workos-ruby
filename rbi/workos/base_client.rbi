@@ -58,6 +58,11 @@ module WorkOS
     sig { params(proxy: T.nilable(T.any(String, URI::HTTP))).returns(T.nilable(URI::HTTP)) }
     def self.parse_proxy(proxy); end
 
+    # For the SDK's own connections. Returns a connection that is not started,
+    # through the proxy when there is one.
+    sig { params(host: String, port: Integer, proxy_uri: T.nilable(URI::HTTP)).returns(Net::HTTP) }
+    def self.build_http(host, port, proxy_uri); end
+
     sig do
       params(
         api_key: T.nilable(String),

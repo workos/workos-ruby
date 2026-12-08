@@ -15,7 +15,7 @@ module WorkOS
     # Run, Cloud Functions and anything else with a metadata server.
     #
     # @example
-    #   provider = WorkOS::WorkloadIdentity::GCP.gcp_metadata("https://api.workos.com")
+    #   provider = WorkOS::WorkloadIdentity::GCP.gcp_metadata("urn:workos:client:client_123")
     #   credentials = WorkOS::WorkloadIdentity::Credentials.new(identity_token_provider: provider)
     module GCP
       # Raised when the metadata server cannot supply an identity token.
@@ -27,9 +27,9 @@ module WorkOS
       IDENTITY_PATH = "/computeMetadata/v1/instance/service-accounts/default/identity"
       USER_AGENT = "workos-workload-identity-gcp/#{VERSION}"
 
-      # @param audience [String] The audience to request the token for. It
-      #   must match the audience of the application's trust rule;
-      #   conventionally `https://api.workos.com`.
+      # @param audience [String] The audience to request the token for: the
+      #   audience of the client, `urn:workos:client:<client_id>`, which
+      #   WorkOS sets from the client ID.
       # @return [#call] A provider: each call makes one HTTP GET to the
       #   metadata server and returns the JWT. It keeps no cache and does not
       #   retry.

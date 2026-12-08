@@ -5,7 +5,7 @@ require "test_helper"
 
 class GCPTest < Minitest::Test
   GCP = WorkOS::WorkloadIdentity::GCP
-  AUDIENCE = "https://api.workos.com"
+  AUDIENCE = "urn:workos:client:client_123"
   IDENTITY_PATH = "/computeMetadata/v1/instance/service-accounts/default/identity"
 
   def setup
@@ -37,7 +37,7 @@ class GCPTest < Minitest::Test
     assert_equal 1, server.requests.size
     request = server.requests.first
     assert_equal "GET", request.method
-    assert_equal "#{IDENTITY_PATH}?audience=https%3A%2F%2Fapi.workos.com&format=full", request.target
+    assert_equal "#{IDENTITY_PATH}?audience=urn%3Aworkos%3Aclient%3Aclient_123&format=full", request.target
     assert_equal "Google", request.headers["metadata-flavor"]
   end
 
@@ -84,11 +84,36 @@ class GCPTest < Minitest::Test
     assert_includes error.message, "could not be reached"
   end
 
+  # The mock is on 127.0.0.1, and Ruby never sends a request for a loopback
+  # address to a proxy from the environment. So this test shows that the call
+  # works when a proxy is set, and no more: it passes with or without the
+  # bypass. The test after it checks the bypass.
   def test_WIF_GCP_03_a_configured_proxy_is_never_used
     server = mock { [200, {}, "gcp-jwt"] }
     ENV["http_proxy"] = "http://127.0.0.1:1"
 
     assert_equal "gcp-jwt", provider_for(server).call
+  ensure
+    ENV.delete("http_proxy")
+  end
+
+  # The connection to the real metadata host, which is not a loopback address.
+  # With a proxy in the environment, a connection that reads its proxy from
+  # there goes to the proxy. This one must not read it.
+  def test_WIF_GCP_03_the_connection_to_the_metadata_server_ignores_the_environment_proxy
+    ENV["http_proxy"] = "http://proxy.example.test:3128"
+
+    connections = NoNetwork.record do
+      error = assert_raises(GCP::Error) { GCP.gcp_metadata(AUDIENCE).call }
+      assert_includes error.message, "could not be reached"
+    end
+
+    assert_equal 1, connections.size
+    connection = connections.first
+    assert_equal "metadata.google.internal", connection.address
+    refute connection.proxy_from_env?, "the connection reads its proxy from the environment"
+    refute connection.proxy?, "the connection goes through a proxy"
+    assert_nil connection.proxy_address
   ensure
     ENV.delete("http_proxy")
   end

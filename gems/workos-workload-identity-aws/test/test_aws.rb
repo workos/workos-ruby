@@ -5,7 +5,7 @@ require "test_helper"
 
 class AWSTest < Minitest::Test
   AWS = WorkOS::WorkloadIdentity::AWS
-  AUDIENCE = "https://api.workos.com"
+  AUDIENCE = "urn:workos:client:client_123"
 
   # The one-method seam: everything the provider asks of an STS client.
   class StubSTS
@@ -96,7 +96,7 @@ class AWSTest < Minitest::Test
     token = provider_with(sts).call
 
     assert_equal "aws-jwt", token
-    assert_equal [{audience: ["https://api.workos.com"], signing_algorithm: "RS256"}], sts.calls
+    assert_equal [{audience: ["urn:workos:client:client_123"], signing_algorithm: "RS256"}], sts.calls
 
     # The client the factory builds for us-east-1.
     client = sts_client_of(AWS.aws_sts(AUDIENCE, "us-east-1"))
@@ -228,7 +228,7 @@ class AWSTest < Minitest::Test
   end
 
   def test_inspect_does_not_dump_the_sts_client
-    assert_equal '#<WorkOS::WorkloadIdentity::AWS::Provider audience="https://api.workos.com">', AWS.aws_sts(AUDIENCE, "us-east-1").inspect
+    assert_equal '#<WorkOS::WorkloadIdentity::AWS::Provider audience="urn:workos:client:client_123">', AWS.aws_sts(AUDIENCE, "us-east-1").inspect
   end
 
   # A provider is anything that responds to `call`; nothing here needs the

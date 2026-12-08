@@ -16,7 +16,7 @@ module WorkOS
     # principal needs permission for `sts:GetWebIdentityToken`.
     #
     # @example
-    #   provider = WorkOS::WorkloadIdentity::AWS.aws_sts("https://api.workos.com", "us-east-1")
+    #   provider = WorkOS::WorkloadIdentity::AWS.aws_sts("urn:workos:client:client_123", "us-east-1")
     #   credentials = WorkOS::WorkloadIdentity::Credentials.new(identity_token_provider: provider)
     module AWS
       # Raised when STS cannot supply an identity token.
@@ -29,9 +29,9 @@ module WorkOS
       # Builds the STS client once, from the AWS SDK's default credential
       # chain. Fails here, not on first use, when there is no region.
       #
-      # @param audience [String] The audience to request the token for. It
-      #   must match the audience of the application's trust rule;
-      #   conventionally `https://api.workos.com`.
+      # @param audience [String] The audience to request the token for: the
+      #   audience of the client, `urn:workos:client:<client_id>`, which
+      #   WorkOS sets from the client ID.
       # @param region [String, nil] The AWS region whose STS endpoint to
       #   call. When nil, the region the AWS SDK resolves (`AWS_REGION`, the
       #   shared config file) is used.

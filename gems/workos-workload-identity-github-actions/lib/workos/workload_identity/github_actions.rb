@@ -17,7 +17,7 @@ module WorkOS
     # The workflow or job must grant `permissions: id-token: write`.
     #
     # @example
-    #   provider = WorkOS::WorkloadIdentity::GitHubActions.github_actions("https://api.workos.com")
+    #   provider = WorkOS::WorkloadIdentity::GitHubActions.github_actions("urn:workos:client:client_123")
     #   credentials = WorkOS::WorkloadIdentity::Credentials.new(identity_token_provider: provider)
     module GitHubActions
       # Raised when GitHub Actions cannot supply an identity token.
@@ -31,9 +31,9 @@ module WorkOS
         "Add `permissions: id-token: write` to the workflow or job."
       USER_AGENT = "workos-workload-identity-github-actions/#{VERSION}"
 
-      # @param audience [String] The audience to request the token for. It
-      #   must match the audience of the application's trust rule;
-      #   conventionally `https://api.workos.com`.
+      # @param audience [String] The audience to request the token for: the
+      #   audience of the client, `urn:workos:client:<client_id>`, which
+      #   WorkOS sets from the client ID.
       # @return [#call] A provider: each call makes one HTTP GET and returns
       #   the JWT. It keeps no cache and does not retry.
       def self.github_actions(audience)

@@ -25,7 +25,7 @@ module WorkOS
 
       # `identity_token_provider`, `clock` and `sleeper` are anything that
       # responds to `call` (a lambda, a Method, a provider object), so they
-      # are left untyped.
+      # are left untyped. `proxy` takes what the client's `proxy` takes.
       sig do
         params(
           identity_token_provider: T.untyped,
@@ -34,12 +34,13 @@ module WorkOS
           environment_id: T.nilable(String),
           resource: T.nilable(String),
           scope: T.nilable(String),
+          proxy: T.nilable(T.any(String, URI::HTTP)),
           clock: T.untyped,
           sleeper: T.untyped,
           random: Random
         ).void
       end
-      def initialize(identity_token_provider: nil, client_id: nil, token_url: nil, environment_id: nil, resource: nil, scope: nil, clock: nil, sleeper: nil, random: Random.new); end
+      def initialize(identity_token_provider: nil, client_id: nil, token_url: nil, environment_id: nil, resource: nil, scope: nil, proxy: nil, clock: nil, sleeper: nil, random: Random.new); end
 
       sig { params(timeout: T.nilable(Numeric)).returns(WorkOS::CredentialSnapshot) }
       def resolve(timeout: nil); end

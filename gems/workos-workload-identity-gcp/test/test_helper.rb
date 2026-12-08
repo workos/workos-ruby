@@ -10,6 +10,34 @@ require "workos-workload-identity-gcp"
 # Tests talk to a mock on 127.0.0.1; a developer's proxy must not see them.
 %w[http_proxy HTTP_PROXY https_proxy HTTPS_PROXY].each { |name| ENV.delete(name) }
 
+# Lets a test look at a connection to a host it must not reach. Inside
+# `record`, Net::HTTP stops before it opens a socket, and `record` returns
+# each connection that was about to open, set up as the code under test
+# built it. Outside `record`, Net::HTTP is unchanged.
+module NoNetwork
+  @connections = nil
+
+  class << self
+    attr_reader :connections
+
+    def record
+      @connections = []
+      yield
+      @connections
+    ensure
+      @connections = nil
+    end
+  end
+
+  def start
+    return super unless NoNetwork.connections
+
+    NoNetwork.connections << self
+    raise SocketError, "this test opens no socket"
+  end
+end
+Net::HTTP.prepend(NoNetwork)
+
 # A local HTTP mock that records exactly what arrived on the wire: the raw
 # request target (so percent-encoding can be asserted) and the headers.
 class MockServer

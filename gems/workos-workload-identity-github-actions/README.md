@@ -30,12 +30,12 @@ credentials = WorkOS::WorkloadIdentity::Credentials.new(
   client_id: "client_...",
   token_url: "https://.../oauth2/token",
   environment_id: "environment_...",
-  identity_token_provider: WorkOS::WorkloadIdentity::GitHubActions.github_actions("https://api.workos.com")
+  identity_token_provider: WorkOS::WorkloadIdentity::GitHubActions.github_actions("urn:workos:client:client_...")
 )
 
 client = WorkOS::Client.new(credentials: credentials)
 ```
 
-The argument is the audience the token is requested for. It must match the audience of the trust rule on your WorkOS application.
+The argument is the audience the token is requested for. That is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
 
 Each call makes one HTTP GET to the endpoint GitHub provides in `ACTIONS_ID_TOKEN_REQUEST_URL`. The provider keeps no cache and does not retry; the SDK does both.

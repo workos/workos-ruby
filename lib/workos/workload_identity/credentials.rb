@@ -56,7 +56,8 @@ module WorkOS
       #   variable is read for it. Must be an absolute `https` URL: the
       #   request carries the workload's identity token and the response
       #   carries the access token, so an `http` URL is refused, for
-      #   `localhost` and loopback addresses too.
+      #   `localhost` and loopback addresses too. The credentials also refuse
+      #   a URL that carries a user name or a password.
       # @param environment_id [String, nil] Optional, and set only here: no
       #   environment variable is read for it. Nil or an empty string counts
       #   as not set. The server binds a workload identity client to exactly
@@ -69,15 +70,25 @@ module WorkOS
       # @param scope [String, nil] Optional, and set only here: no
       #   environment variable is read for it. Left out of the exchange when
       #   nil or empty.
+      # @param proxy [String, URI::HTTP, nil] URL of an HTTP proxy to send the
+      #   token exchange through, e.g. `"http://user:pass@proxy.example.com:8080"`.
+      #   The rules are those of the client's `proxy` option. Only `http://`
+      #   proxy URLs are supported. The exchange always uses an explicit
+      #   proxy, so the `no_proxy` environment variable does not apply to it.
+      #   When nil (the default), Net::HTTP reads the proxy from the
+      #   `http_proxy` / `no_proxy` environment variables. The credentials
+      #   make the exchange themselves, so the `proxy` of the client that
+      #   uses them does not apply to it: set the proxy here too.
       # @param clock [#call] Returns the current time in seconds. For tests.
       # @param sleeper [#call] Waits the given number of seconds between
       #   exchange attempts. For tests.
       # @param random [Random] Source of backoff jitter. For tests.
       # @raise [WorkOS::WorkloadIdentityError] with code
-      #   `invalid_configuration` when a required setting is missing, or when
-      #   `token_url` is not an absolute `https` URL.
+      #   `invalid_configuration` when a required setting is missing, when
+      #   `token_url` is not an absolute `https` URL or carries a user name or
+      #   a password, or when `proxy` is not an `http://` URL.
       def initialize(identity_token_provider: nil, client_id: nil, token_url: nil,
-        environment_id: nil, resource: nil, scope: nil,
+        environment_id: nil, resource: nil, scope: nil, proxy: nil,
         clock: nil, sleeper: nil, random: Random.new)
         @client_id = required("client_id", client_id)
         @token_url = required("token_url", token_url)
@@ -85,6 +96,7 @@ module WorkOS
         @resource = (presence(resource) || DEFAULT_RESOURCE).dup.freeze
         @scope = presence(scope)&.dup&.freeze
         @token_uri = parse_token_url(@token_url)
+        @proxy_uri = parse_proxy(proxy)
         unless identity_token_provider.respond_to?(:call)
           raise invalid_configuration("identity_token_provider is required and must respond to call")
         end
@@ -134,7 +146,9 @@ module WorkOS
         nil
       end
 
-      # Never includes the cached token.
+      # Never includes the cached token or the proxy, which can hold a
+      # password. The token URL holds none: the constructor refuses one that
+      # does.
       def inspect
         "#<#{self.class.name} client_id=#{@client_id.inspect} token_url=#{@token_url.inspect} environment_id=#{@environment_id.inspect}>"
       end
@@ -170,8 +184,22 @@ module WorkOS
         unless uri && uri.scheme.to_s.downcase == "https" && !uri.hostname.to_s.empty?
           raise invalid_configuration("token_url must be an absolute https URL")
         end
+        # Net::HTTP never sends the user name or the password of a URL, so
+        # they do nothing for the exchange. They only show up where code
+        # prints the token URL: in #inspect and in the caller's logs.
+        unless uri.userinfo.nil?
+          raise invalid_configuration("token_url must not contain a user name or password")
+        end
 
         uri
+      end
+
+      # The description never repeats the proxy URL, because it can hold a
+      # password.
+      def parse_proxy(proxy)
+        BaseClient.parse_proxy(proxy)
+      rescue ArgumentError
+        raise invalid_configuration("proxy must be an http:// URL")
       end
 
       def invalid_configuration(description)
@@ -363,7 +391,7 @@ module WorkOS
         request.body = URI.encode_www_form(form)
 
         timeout = time_left.clamp(0.001, BaseClient::DEFAULT_TIMEOUT)
-        http = Net::HTTP.new(@token_uri.hostname, @token_uri.port)
+        http = BaseClient.build_http(@token_uri.hostname, @token_uri.port, @proxy_uri)
         # Always TLS: the token URL is https, checked at construction.
         http.use_ssl = true
         http.open_timeout = timeout

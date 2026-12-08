@@ -18,7 +18,14 @@ credentials = WorkOS::WorkloadIdentity::Credentials.new(
   client_id: "client_123",
   token_url: "https://auth.example.test/oauth2/token",
   environment_id: "environment_123",
-  scope: "widgets:read"
+  scope: "widgets:read",
+  proxy: "http://proxy.example.test:8080"
+)
+WorkOS::WorkloadIdentity::Credentials.new(
+  identity_token_provider: provider,
+  client_id: "client_123",
+  token_url: "https://auth.example.test/oauth2/token",
+  proxy: WorkOS::BaseClient.parse_proxy("http://proxy.example.test:8080")
 )
 T.assert_type!(credentials.client_id, String)
 T.assert_type!(credentials.environment_id, T.nilable(String))
@@ -73,10 +80,10 @@ end
 
 # The provider gems: each returns something `Credentials` accepts.
 [
-  WorkOS::WorkloadIdentity::GitHubActions.github_actions("https://api.workos.com"),
-  WorkOS::WorkloadIdentity::GCP.gcp_metadata("https://api.workos.com"),
-  WorkOS::WorkloadIdentity::AWS.aws_sts("https://api.workos.com"),
-  WorkOS::WorkloadIdentity::AWS.aws_sts("https://api.workos.com", "us-east-1")
+  WorkOS::WorkloadIdentity::GitHubActions.github_actions("urn:workos:client:client_123"),
+  WorkOS::WorkloadIdentity::GCP.gcp_metadata("urn:workos:client:client_123"),
+  WorkOS::WorkloadIdentity::AWS.aws_sts("urn:workos:client:client_123"),
+  WorkOS::WorkloadIdentity::AWS.aws_sts("urn:workos:client:client_123", "us-east-1")
 ].each do |platform_provider|
   T.assert_type!(platform_provider.call, String)
   WorkOS::WorkloadIdentity::Credentials.new(

@@ -21,13 +21,13 @@ credentials = WorkOS::WorkloadIdentity::Credentials.new(
   client_id: "client_...",
   token_url: "https://.../oauth2/token",
   environment_id: "environment_...",
-  identity_token_provider: WorkOS::WorkloadIdentity::AWS.aws_sts("https://api.workos.com", "us-east-1")
+  identity_token_provider: WorkOS::WorkloadIdentity::AWS.aws_sts("urn:workos:client:client_...", "us-east-1")
 )
 
 client = WorkOS::Client.new(credentials: credentials)
 ```
 
-The first argument is the audience the token is requested for. It must match the audience of the trust rule on your WorkOS application. The second is the AWS region; leave it out to use the region the AWS SDK resolves (`AWS_REGION` or the shared config file). With no region, `aws_sts` raises.
+The first argument is the audience the token is requested for. That is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID. The second is the AWS region; leave it out to use the region the AWS SDK resolves (`AWS_REGION` or the shared config file). With no region, `aws_sts` raises.
 
 Requirements on the AWS side:
 

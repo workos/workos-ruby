@@ -8,6 +8,7 @@ require "test_helper"
 require "logger"
 require "open3"
 require "pp"
+require "socket"
 require "stringio"
 require "tempfile"
 require "timeout"
@@ -932,14 +933,35 @@ class WorkloadIdentityTest < Minitest::Test
   # The POST carries the workload's identity token and the response carries
   # the access token, so nothing but https is accepted, on any host.
 
-  def assert_token_url_rejected(token_url)
+  def assert_token_url_rejected(token_url, description = "token_url must be an absolute https URL")
     error = assert_raises(WorkOS::WorkloadIdentityError, "#{token_url.inspect} was accepted") do
       credentials(token_url: token_url)
     end
 
     assert_equal "invalid_configuration", error.code, token_url
-    assert_equal "token_url must be an absolute https URL", error.description, token_url
-    assert_equal "invalid_configuration: Workload identity credentials are missing a required setting. token_url must be an absolute https URL", error.message, token_url
+    assert_equal description, error.description, token_url
+    assert_equal "invalid_configuration: Workload identity credentials are missing a required setting. #{description}", error.message, token_url
+  end
+
+  # Net::HTTP never sends the user name or the password of a URL, so they do
+  # nothing for the exchange, and #inspect prints the token URL as it was
+  # given. The error does not repeat the URL.
+  def test_a_token_url_with_a_user_name_or_a_password_is_a_configuration_error
+    description = "token_url must not contain a user name or password"
+
+    assert_token_url_rejected("https://user:s3cret@auth.example.com/oauth2/token", description)
+    assert_token_url_rejected("https://user@auth.example.com/oauth2/token", description)
+    assert_token_url_rejected("https://:s3cret@auth.example.com/oauth2/token", description)
+    assert_token_url_rejected("HTTPS://user:s3cret@AUTH.EXAMPLE.COM/oauth2/token", description)
+  end
+
+  def test_an_at_sign_outside_the_authority_of_a_token_url_is_accepted
+    [
+      "https://auth.example.com/oauth2/token?hint=a@b",
+      "https://auth.example.com/tenants/a@b/oauth2/token"
+    ].each do |token_url|
+      assert_equal token_url, credentials(token_url: token_url).token_url
+    end
   end
 
   def test_an_http_token_url_is_a_configuration_error
@@ -983,6 +1005,100 @@ class WorkloadIdentityTest < Minitest::Test
     assert_equal 1, @token_requests.size
     assert_equal "https", @token_requests.first.uri.scheme
     assert_equal ["Bearer access-1"], bearers
+  end
+
+  # -- The proxy of the exchange -------------------------------------------
+  #
+  # The credentials make the exchange themselves, so they take a proxy of
+  # their own. These tests switch WebMock off and send the exchange to a host
+  # that does not exist, through a local proxy. An exchange that skipped the
+  # proxy fails with no CONNECT, and never leaves the machine.
+
+  UNREACHABLE_TOKEN_URL = "https://workos.invalid/oauth2/token"
+
+  # Runs a local stand-in for an HTTP proxy that answers every CONNECT with
+  # +status+ and tunnels nothing. Yields the proxy's URL, which carries a
+  # password, and the head of each request the proxy received.
+  def with_rejecting_proxy(status)
+    WebMock.disable!
+    server = TCPServer.new("127.0.0.1", 0)
+    heads = []
+    server_thread = Thread.new do
+      loop do
+        socket = server.accept
+        head = +""
+        while (line = socket.gets) && line != "\r\n"
+          head << line
+        end
+        @lock.synchronize { heads << head }
+        socket.write("HTTP/1.1 #{status}\r\nContent-Length: 0\r\n\r\n")
+        socket.close
+      end
+    end
+
+    yield "http://user:s3cret@127.0.0.1:#{server.addr[1]}", heads
+  ensure
+    server_thread&.kill
+    server&.close
+    WebMock.enable!
+  end
+
+  def test_the_exchange_goes_through_the_proxy_of_the_credentials
+    with_rejecting_proxy("407 Proxy Authentication Required") do |proxy_url, heads|
+      # An explicit proxy is always used: the environment does not replace it
+      # and `no_proxy` does not turn it off.
+      with_env("http_proxy" => "http://127.0.0.1:1", "no_proxy" => "workos.invalid", "NO_PROXY" => nil) do
+        creds = credentials(token_url: UNREACHABLE_TOKEN_URL, proxy: proxy_url)
+
+        error = assert_raises(WorkOS::WorkloadIdentityError) { creds.resolve }
+
+        assert_equal "exchange_failed", error.code
+        assert_equal 'Net::HTTPClientException: 407 "Proxy Authentication Required"', error.description
+        assert_kind_of Net::HTTPClientException, error.cause
+        assert_equal 1 + WorkOS::BaseClient::DEFAULT_MAX_RETRIES, heads.size
+        heads.each do |head|
+          assert head.start_with?("CONNECT workos.invalid:443 HTTP/1.1\r\n"), head
+          assert_includes head, "Proxy-Authorization: Basic #{["user:s3cret"].pack("m0")}\r\n"
+        end
+        (renderings(error) + [creds.inspect, PP.pp(creds, +"")]).each { |text| refute_includes text, "s3cret" }
+      end
+    end
+  end
+
+  # With no proxy of their own the credentials leave the lookup to Net::HTTP,
+  # which reads the `http_proxy` environment variable.
+  def test_the_exchange_keeps_the_environment_proxy_when_the_credentials_have_none
+    with_rejecting_proxy("403 Forbidden") do |proxy_url, heads|
+      with_env("http_proxy" => proxy_url, "no_proxy" => nil, "NO_PROXY" => nil) do
+        error = assert_raises(WorkOS::WorkloadIdentityError) { credentials(token_url: UNREACHABLE_TOKEN_URL).resolve }
+
+        assert_equal "exchange_failed", error.code
+        assert_equal 'Net::HTTPClientException: 403 "Forbidden"', error.description
+        assert_equal 1 + WorkOS::BaseClient::DEFAULT_MAX_RETRIES, heads.size
+        heads.each { |head| assert head.start_with?("CONNECT workos.invalid:443 HTTP/1.1\r\n"), head }
+      end
+    end
+  end
+
+  # The same rule as the client's `proxy` option. The error does not repeat
+  # the proxy URL, because it can hold a password.
+  def test_a_proxy_that_is_not_an_http_url_is_a_configuration_error
+    [
+      "https://user:s3cret@proxy.example.com:8080",
+      "socks5://user:s3cret@proxy.example.com",
+      "proxy.example.com:8080",
+      "http://",
+      ""
+    ].each do |proxy|
+      error = assert_raises(WorkOS::WorkloadIdentityError, "#{proxy.inspect} was accepted") { credentials(proxy: proxy) }
+
+      assert_equal "invalid_configuration", error.code, proxy
+      assert_equal "proxy must be an http:// URL", error.description, proxy
+      renderings(error).each { |text| refute_includes text, "s3cret" }
+    end
+
+    credentials(proxy: "http://user:s3cret@proxy.example.com:8080")
+    credentials(proxy: URI("http://proxy.example.com"))
   end
 
   def test_an_empty_environment_id_counts_as_not_set
@@ -1061,15 +1177,56 @@ class WorkloadIdentityTest < Minitest::Test
   end
 
   def test_exhausted_retries_report_the_oauth_code_when_the_body_has_one
-    stub_token_endpoint { {status: 503, body: JSON.generate(error: "temporarily_unavailable", error_description: "try later")} }
+    stub_token_endpoint { {status: 503, body: JSON.generate(error: "server_error", error_description: "try later")} }
 
     error = assert_raises(WorkOS::WorkloadIdentityError) { credentials.resolve }
 
-    assert_equal "temporarily_unavailable", error.code
+    assert_equal "server_error", error.code
     assert_equal "try later", error.description
     assert_equal WorkOS::WorkloadIdentityError::DEFAULT_HINT, error.hint
     assert_equal 1 + WorkOS::BaseClient::DEFAULT_MAX_RETRIES, @token_requests.size
     assert_equal WorkOS::BaseClient::DEFAULT_MAX_RETRIES, @sleeps.size
+  end
+
+  # The server answers 503 `temporarily_unavailable` when it cannot reach the
+  # store of used identity tokens, or the issuer's keys. The token that was
+  # sent may already be recorded as used, so each retry must carry a new one.
+  def test_a_503_temporarily_unavailable_is_retried_with_a_new_identity_token_and_has_its_own_hint
+    stub_token_endpoint { {status: 503, body: JSON.generate(error: "temporarily_unavailable", error_description: "try later")} }
+    provider = -> { "assertion-#{@lock.synchronize { @provider_calls += 1 }}" }
+
+    error = assert_raises(WorkOS::WorkloadIdentityError) { credentials(identity_token_provider: provider).resolve }
+
+    assert_equal "temporarily_unavailable", error.code
+    assert_equal "try later", error.description
+    assert_equal(
+      "The token endpoint could not reach a service it depends on. The request itself was not at fault, " \
+      "and each retry sent a new identity token. Try again later.",
+      error.hint
+    )
+    assert_equal "temporarily_unavailable: #{error.hint} try later", error.message
+    assert_equal %w[assertion-1 assertion-2 assertion-3], @token_requests.map { |request| form_of(request)["assertion"] }
+    assert_equal WorkOS::BaseClient::DEFAULT_MAX_RETRIES, @sleeps.size
+  end
+
+  def test_a_503_temporarily_unavailable_that_clears_up_gives_a_token
+    stub_token_endpoint do |count|
+      (count == 1) ? {status: 503, body: JSON.generate(error: "temporarily_unavailable")} : issue_token
+    end
+
+    assert_equal "Bearer access-1", credentials.resolve.headers["Authorization"]
+    assert_equal 2, @token_requests.size
+    assert_equal 2, @provider_calls
+  end
+
+  # The audience of a client is `urn:workos:client:<client_id>`. A token for
+  # another audience is refused as `invalid_grant`, so its hint names the one
+  # the server expects.
+  def test_the_invalid_grant_hint_names_the_audience_of_the_client
+    hint = WorkOS::WorkloadIdentityError.new(code: "invalid_grant").hint
+
+    assert_includes hint, "urn:workos:client:<client_id>"
+    refute_includes hint, "https://api.workos.com"
   end
 
   def test_exhausted_transport_failures_are_exchange_failed_with_the_cause
@@ -1211,7 +1368,7 @@ class WorkloadIdentityTest < Minitest::Test
       ],
       "github-actions gem" => [
         "require 'workos-workload-identity-github-actions'",
-        "WorkOS::WorkloadIdentity::GitHubActions.github_actions('https://api.workos.com')"
+        "WorkOS::WorkloadIdentity::GitHubActions.github_actions('urn:workos:client:client_wif_test')"
       ]
     }
     assert File.directory?(provider_lib), "expected the provider gem at #{provider_lib}"

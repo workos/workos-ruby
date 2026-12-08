@@ -61,6 +61,8 @@ Only `http://` proxy URLs are supported, and any other value raises `ArgumentErr
 
 If the proxy refuses the connection, for example with a 407 for bad credentials, the SDK raises `WorkOS::APIConnectionError`. A response that may clear up, such as a 503, is retried first.
 
+This `proxy` applies to the requests the client sends to the WorkOS API. [Workload identity](#workload-identity) credentials make the token exchange themselves and take a `proxy` of their own.
+
 ## Client patterns
 
 ### Singleton (recommended for most apps)
@@ -125,7 +127,7 @@ credentials = WorkOS::WorkloadIdentity::Credentials.new(
   client_id: "client_...",                            # required
   token_url: "https://auth.example.com/oauth2/token", # required, must be https
   environment_id: "environment_...",                  # optional
-  identity_token_provider: WorkOS::WorkloadIdentity::GitHubActions.github_actions("https://api.workos.com")
+  identity_token_provider: WorkOS::WorkloadIdentity::GitHubActions.github_actions("urn:workos:client:client_...")
 )
 
 client = WorkOS::Client.new(credentials: credentials)
@@ -135,9 +137,24 @@ client.organizations.list_organizations
 WorkOS.configure { |config| config.credentials = credentials }
 ```
 
-`client_id` and `token_url` are required. The credentials read no environment variable: every setting is passed in code. `scope`, `resource` (default `https://api.workos.com`) and `environment_id` are optional. Passing both `api_key` and `credentials` raises `ArgumentError`, and credentials that fail never fall back to an API key.
+`client_id` and `token_url` are required. The credentials read no environment variable: every setting is passed in code. `scope`, `resource` (default `https://api.workos.com`), `environment_id` and `proxy` are optional. Passing both `api_key` and `credentials` raises `ArgumentError`, and credentials that fail never fall back to an API key.
 
-`token_url` must be an absolute `https` URL. The request to it carries the workload's identity token and the response carries the access token, so any other URL, including an `http` URL for `localhost` or a loopback address, raises `WorkOS::WorkloadIdentityError` with the code `invalid_configuration` when the credentials are built.
+`token_url` must be an absolute `https` URL. The request to it carries the workload's identity token and the response carries the access token, so any other URL, including an `http` URL for `localhost` or a loopback address, raises `WorkOS::WorkloadIdentityError` with the code `invalid_configuration` when the credentials are built. A URL that carries a user name or a password raises the same error.
+
+`proxy` sends the token exchange through an HTTP proxy. The credentials make the exchange themselves, so the `proxy` of the client does not apply to it. To send both through a proxy, pass `proxy` to the client and to the credentials:
+
+```ruby
+credentials = WorkOS::WorkloadIdentity::Credentials.new(
+  client_id: "client_...",
+  token_url: "https://auth.example.com/oauth2/token",
+  proxy: "http://user:pass@proxy.example.com:8080",
+  identity_token_provider: WorkOS::WorkloadIdentity::GitHubActions.github_actions("urn:workos:client:client_...")
+)
+
+client = WorkOS::Client.new(credentials: credentials, proxy: "http://user:pass@proxy.example.com:8080")
+```
+
+The rules are those of the client's [`proxy`](#proxy). Only `http://` proxy URLs are supported, and any other value raises `WorkOS::WorkloadIdentityError` with the code `invalid_configuration`. When `proxy` is set the exchange always uses it, so `no_proxy` does not apply to it. When it is not set, the exchange uses the proxy from the `http_proxy` environment variable, if there is one. The platform providers do not use this setting: they make their own requests.
 
 `environment_id` is optional because WorkOS binds a workload identity application to exactly one environment and takes the environment from that binding, so the ID selects nothing. Setting it is a safety check: the SDK sends it as the `x-url-environment-id` header on every API request, and a value that names a different environment gets `403 environment_mismatch`. When it is not set, the header is not sent. It is set only in code: no environment variable fills it.
 
@@ -145,20 +162,20 @@ A client built with `credentials` has no API key, so the calls that send the key
 
 ### Providers
 
-Each platform provider is its own gem and takes the audience to request the token for, which must match the audience of the trust rule on your WorkOS application.
+Each platform provider is its own gem and takes the audience to request the token for. That is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID. It is not the `resource`, which stays `https://api.workos.com`.
 
 ```ruby
 # GitHub Actions. The job needs `permissions: id-token: write`.
 require "workos-workload-identity-github-actions"
-WorkOS::WorkloadIdentity::GitHubActions.github_actions("https://api.workos.com")
+WorkOS::WorkloadIdentity::GitHubActions.github_actions("urn:workos:client:client_...")
 
 # Google Cloud: Compute Engine, GKE, Cloud Run, Cloud Functions.
 require "workos-workload-identity-gcp"
-WorkOS::WorkloadIdentity::GCP.gcp_metadata("https://api.workos.com")
+WorkOS::WorkloadIdentity::GCP.gcp_metadata("urn:workos:client:client_...")
 
 # AWS. The region is optional when the AWS SDK can resolve one (AWS_REGION).
 require "workos-workload-identity-aws"
-WorkOS::WorkloadIdentity::AWS.aws_sts("https://api.workos.com", "us-east-1")
+WorkOS::WorkloadIdentity::AWS.aws_sts("urn:workos:client:client_...", "us-east-1")
 ```
 
 ### Custom providers
