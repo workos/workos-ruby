@@ -625,6 +625,32 @@ class OrganizationsModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_organization_api_key_round_trip
+    fixture = {
+      "object" => "api_key",
+      "id" => "stub",
+      "owner" => {},
+      "name" => "stub",
+      "obfuscated_value" => "stub",
+      "last_used_at" => nil,
+      "expires_at" => nil,
+      "permissions" => [],
+      "created_at" => "stub",
+      "updated_at" => "stub"
+    }
+    model = WorkOS::OrganizationApiKey.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["name"], json[:name]
+    assert_equal fixture["obfuscated_value"], json[:obfuscated_value]
+    assert_nil json[:last_used_at]
+    assert_nil json[:expires_at]
+    assert_equal fixture["created_at"], json[:created_at]
+    assert_equal fixture["updated_at"], json[:updated_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_it_contact_round_trip
     fixture = {
       "object" => "it_contact",
@@ -694,6 +720,76 @@ class OrganizationsModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_data_integration_credentials_round_trip
+    fixture = {
+      "credentials_type" => "stub",
+      "has_credentials" => true,
+      "client_id" => nil,
+      "client_secret_last_four" => nil,
+      "redirect_uri" => "stub"
+    }
+    model = WorkOS::DataIntegrationCredentials.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["has_credentials"], json[:has_credentials]
+    assert_nil json[:client_id]
+    assert_nil json[:client_secret_last_four]
+    assert_equal fixture["redirect_uri"], json[:redirect_uri]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_data_integration_configuration_response_round_trip
+    fixture = {
+      "object" => "data_integration_configuration",
+      "id" => "stub",
+      "organization_id" => "stub",
+      "slug" => "stub",
+      "name" => "stub",
+      "enabled" => true,
+      "scopes" => nil,
+      "config" => {},
+      "created_at" => "stub",
+      "updated_at" => "stub",
+      "credentials" => {}
+    }
+    model = WorkOS::DataIntegrationConfigurationResponse.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["organization_id"], json[:organization_id]
+    assert_equal fixture["slug"], json[:slug]
+    assert_equal fixture["name"], json[:name]
+    assert_equal fixture["enabled"], json[:enabled]
+    assert_equal fixture["created_at"], json[:created_at]
+    assert_equal fixture["updated_at"], json[:updated_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_data_integration_configuration_list_response_round_trip
+    fixture = {
+      "object" => "list",
+      "data" => []
+    }
+    model = WorkOS::DataIntegrationConfigurationListResponse.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_configure_data_integration_body_round_trip
+    fixture = {
+      "enabled" => true,
+      "scopes" => nil,
+      "client_id" => "stub",
+      "client_secret" => "stub",
+      "config" => {}
+    }
+    model = WorkOS::ConfigureDataIntegrationBody.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_audit_log_configuration_log_stream_round_trip
     fixture = {
       "id" => "stub",
@@ -724,6 +820,18 @@ class OrganizationsModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_organization_api_key_owner_round_trip
+    fixture = {
+      "type" => "organization",
+      "id" => "stub"
+    }
+    model = WorkOS::OrganizationApiKeyOwner.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_organization_authorized_connect_application_list_data_round_trip
     fixture = {
       "object" => "authorized_connect_application",
@@ -738,44 +846,6 @@ class OrganizationsModelRoundTripTest < Minitest::Test
     assert_kind_of Hash, json
     assert_equal fixture["id"], json[:id]
     assert_equal fixture["user_id"], json[:user_id]
-    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
-  end
-
-  def test_organization_api_key_round_trip
-    fixture = {
-      "object" => "api_key",
-      "id" => "stub",
-      "owner" => {},
-      "name" => "stub",
-      "obfuscated_value" => "stub",
-      "last_used_at" => nil,
-      "expires_at" => nil,
-      "permissions" => [],
-      "created_at" => "stub",
-      "updated_at" => "stub"
-    }
-    model = WorkOS::OrganizationApiKey.new(fixture.to_json)
-    json = model.to_h
-    assert_kind_of Hash, json
-    assert_equal fixture["id"], json[:id]
-    assert_equal fixture["name"], json[:name]
-    assert_equal fixture["obfuscated_value"], json[:obfuscated_value]
-    assert_nil json[:last_used_at]
-    assert_nil json[:expires_at]
-    assert_equal fixture["created_at"], json[:created_at]
-    assert_equal fixture["updated_at"], json[:updated_at]
-    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
-  end
-
-  def test_organization_api_key_owner_round_trip
-    fixture = {
-      "type" => "organization",
-      "id" => "stub"
-    }
-    model = WorkOS::OrganizationApiKeyOwner.new(fixture.to_json)
-    json = model.to_h
-    assert_kind_of Hash, json
-    assert_equal fixture["id"], json[:id]
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 end
