@@ -56,10 +56,10 @@ module WorkOS
 
       # @param identity_token_provider [#call] Returns the workload's JWT as
       #   a String. Called once per exchange attempt. A provider whose `call`
-      #   takes an `audience:` keyword gets the audience of the client,
-      #   `urn:workos:client:<client_id>`, on each call. The platform
-      #   providers (GitHub Actions, GCP, AWS) take it. A provider that takes
-      #   no such keyword is called with no arguments.
+      #   takes an `audience:` keyword, or any keyword (`**`), gets the
+      #   audience of the client, `urn:workos:client:<client_id>`, on each
+      #   call. The platform providers (GitHub Actions, GCP, AWS) take it. A
+      #   provider that takes no such keyword is called with no arguments.
       # @param client_id [String] The M2M application's client ID. Required,
       #   and set only here: no environment variable is read for it. The
       #   audience comes from it.

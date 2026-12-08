@@ -637,11 +637,12 @@ class WorkloadIdentityTest < Minitest::Test
       get_widgets(client_for)
       assert_equal ["Bearer access-1"], bearers
 
-      # (b) No client ID. The conformance case names the token URL here, but
-      # the token URL has a default in this SDK, so it is never missing.
-      error = assert_raises(WorkOS::WorkloadIdentityError) { credentials(client_id: nil) }
+      # (b) A token URL that is not https. The conformance case had no token
+      # URL here. The token URL now has a default, so a missing URL is not an
+      # error.
+      error = assert_raises(WorkOS::WorkloadIdentityError) { credentials(token_url: "http://auth.workos.test/oauth2/token") }
       assert_equal "invalid_configuration", error.code
-      assert_equal "client_id is required", error.description
+      assert_equal "token_url must be an absolute https URL", error.description
 
       # (c) Valid credentials whose exchange fails.
       reset_mocks
@@ -755,8 +756,8 @@ class WorkloadIdentityTest < Minitest::Test
       assert_equal "client_id is required", error.description
 
       # (e) Same environment, no token URL. The credentials use the built-in
-      # default. They do not read the variable. The conformance case expects
-      # an error here; this SDK has a default token URL.
+      # default. They do not read the variable. The conformance case had an
+      # error here before the token URL got a default.
       defaulted = WorkOS::WorkloadIdentity::Credentials.new(
         identity_token_provider: -> { "assertion-1" },
         client_id: "client_explicit"
