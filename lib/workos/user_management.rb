@@ -859,6 +859,23 @@ module WorkOS
       result
     end
 
+    # Delete a CORS origin
+    # @param id [String] The ID of the CORS origin to delete.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [void]
+    def delete_cors_origin(
+      id:,
+      request_options: {}
+    )
+      @client.request(
+        method: :delete,
+        path: "/user_management/cors_origins/#{WorkOS::Util.encode_path(id)}",
+        auth: true,
+        request_options: request_options
+      )
+      nil
+    end
+
     # Get an email verification code
     # @param id [String] The ID of the email verification code.
     # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
@@ -1080,6 +1097,27 @@ module WorkOS
       response = @client.request(
         method: :get,
         path: "/user_management/users/external_id/#{WorkOS::Util.encode_path(external_id)}",
+        auth: true,
+        request_options: request_options
+      )
+      result = WorkOS::User.new(response.body)
+      result.last_response = WorkOS::Types::ApiResponse.new(http_status: response.code.to_i, http_headers: response.each_header.to_h, request_id: response["x-request-id"])
+      result
+    end
+
+    # Get a user by identity
+    # @param provider [String] The OAuth provider of the identity, the same value you pass as `provider` to [Get authorization URL](https://workos.com/docs/reference/authkit/authentication/get-authorization-url) (case-insensitive).
+    # @param idp_id [String] The unique ID of the user in the external identity provider.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [WorkOS::User]
+    def get_identity(
+      provider:,
+      idp_id:,
+      request_options: {}
+    )
+      response = @client.request(
+        method: :get,
+        path: "/user_management/users/identities/#{WorkOS::Util.encode_path(provider)}/#{WorkOS::Util.encode_path(idp_id)}",
         auth: true,
         request_options: request_options
       )

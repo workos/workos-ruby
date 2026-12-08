@@ -14,18 +14,21 @@ module WorkOS
     # @param external_auth_id [String] Identifier provided when AuthKit redirected to your login page.
     # @param user [WorkOS::UserObject] The user to create or update in AuthKit.
     # @param user_consent_options [Array<WorkOS::UserConsentOption>, nil] Array of [User Consent Options](https://workos.com/docs/reference/workos-connect/standalone/user-consent-options) to store with the session.
+    # @param organization_id [String, nil] The ID of the organization to bind the authorization to. The user must be an active member of it, and the organization picker is not shown.
     # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
     # @return [WorkOS::ExternalAuthCompleteResponse]
     def complete_oauth2(
       external_auth_id:,
       user:,
       user_consent_options: nil,
+      organization_id: nil,
       request_options: {}
     )
       body = {
         "external_auth_id" => external_auth_id,
         "user" => user,
-        "user_consent_options" => user_consent_options
+        "user_consent_options" => user_consent_options,
+        "organization_id" => organization_id
       }.compact
       response = @client.request(
         method: :post,

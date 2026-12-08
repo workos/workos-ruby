@@ -195,6 +195,14 @@ module WorkOS
       params(
         id: String,
         request_options: T::Hash[Symbol, T.untyped]
+      ).returns(NilClass)
+    end
+    def delete_cors_origin(id:, request_options: {}); end
+
+    sig do
+      params(
+        id: String,
+        request_options: T::Hash[Symbol, T.untyped]
       ).returns(WorkOS::EmailVerification)
     end
     def get_email_verification(id:, request_options: {}); end
@@ -264,6 +272,15 @@ module WorkOS
       ).returns(WorkOS::User)
     end
     def get_user_by_external_id(external_id:, request_options: {}); end
+
+    sig do
+      params(
+        provider: String,
+        idp_id: String,
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::User)
+    end
+    def get_identity(provider:, idp_id:, request_options: {}); end
 
     sig do
       params(

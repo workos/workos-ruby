@@ -74,6 +74,13 @@ class AgentsTest < Minitest::Test
     refute_nil result
   end
 
+  def test_list_registrations_returns_expected_result
+    stub_request(:get, %r{\Ahttps://api\.workos\.com/agents/registrations(\?|\z)})
+      .to_return(body: '{"data": [], "list_metadata": {}}', status: 200)
+    result = @client.agents.list_registrations
+    assert_kind_of WorkOS::Types::ListStruct, result
+  end
+
   def test_get_registration_returns_expected_result
     stub_request(:get, %r{\Ahttps://api\.workos\.com/agents/registrations/stub(\?|\z)})
       .to_return(body: "{}", status: 200)
@@ -141,6 +148,7 @@ class AgentsTest < Minitest::Test
     {name: :validate_blueprint_token, verb: :post, url: %r{\Ahttps://api\.workos\.com/agents/blueprints/stub/tokens/validate(\?|\z)}, args: {agent_blueprint_id: "stub", agent_access_token: "stub"}},
     {name: :update_attempts, verb: :patch, url: %r{\Ahttps://api\.workos\.com/agents/claims/attempts(\?|\z)}, args: {type: "link_external_user", claim_attempt_token: "stub", user: {}}},
     {name: :create_validate, verb: :post, url: %r{\Ahttps://api\.workos\.com/agents/credentials/validate(\?|\z)}, args: {type: "stub", credential: "stub"}},
+    {name: :list_registrations, verb: :get, url: %r{\Ahttps://api\.workos\.com/agents/registrations(\?|\z)}},
     {name: :get_registration, verb: :get, url: %r{\Ahttps://api\.workos\.com/agents/registrations/stub(\?|\z)}, args: {id: "stub"}},
     {name: :revoke_registration, verb: :post, url: %r{\Ahttps://api\.workos\.com/agents/registrations/stub/revoke(\?|\z)}, args: {id: "stub"}},
     {name: :list_instances, verb: :get, url: %r{\Ahttps://api\.workos\.com/agents/instances(\?|\z)}},

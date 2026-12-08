@@ -57,7 +57,7 @@ module WorkOS
     # Create an agent blueprint
     # @param name [String] Human-readable name of the agent blueprint.
     # @param description [String, nil] Human-readable description of the agent blueprint.
-    # @param permissions [Array<String>, nil] Permission slugs forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment.
+    # @param permissions [Array<WorkOS::AgentBlueprintsCreateRequestPermission, String>, nil] Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once.
     # @param invocable_by [WorkOS::AgentBlueprintsCreateRequestInvocableBy, nil] Who may mint sessions from this blueprint.
     # @param invocable_as [WorkOS::AgentBlueprintsCreateRequestInvocableAs, nil] How sessions may be minted from this blueprint.
     # @param session_settings [WorkOS::AgentBlueprintsCreateRequestSessionSetting, nil] Token and session lifetimes for sessions minted from this blueprint.
@@ -115,7 +115,7 @@ module WorkOS
     # @param agent_blueprint_id [String] The unique ID of the agent blueprint.
     # @param name [String, nil] Human-readable name of the agent blueprint.
     # @param description [String, nil] Human-readable description of the agent blueprint. Pass `null` to clear it.
-    # @param permissions [Array<String>, nil] Permission slugs forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment.
+    # @param permissions [Array<WorkOS::AgentBlueprintsUpdateRequestPermission, String>, nil] Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once.
     # @param invocable_by [WorkOS::AgentBlueprintsUpdateRequestInvocableBy, nil] Who may mint sessions from this blueprint. Omitted lists are left unchanged.
     # @param invocable_as [WorkOS::AgentBlueprintsUpdateRequestInvocableAs, nil] How sessions may be minted from this blueprint. Omitted lists are left unchanged.
     # @param session_settings [WorkOS::AgentBlueprintsUpdateRequestSessionSetting, nil] Token and session lifetimes for sessions minted from this blueprint. Omitted fields are left unchanged.
@@ -292,6 +292,58 @@ module WorkOS
       result = WorkOS::AgentCredentialValidation.new(response.body)
       result.last_response = WorkOS::Types::ApiResponse.new(http_status: response.code.to_i, http_headers: response.each_header.to_h, request_id: response["x-request-id"])
       result
+    end
+
+    # List agent registrations
+    # @param before [String, nil] An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`.
+    # @param after [String, nil] An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`.
+    # @param limit [Integer, nil] Upper limit on the number of objects to return, between `1` and `100`.
+    # @param order [WorkOS::Types::PaginationOrder, nil] Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records).
+    # @param user_id [String, nil] Only return registrations whose agent identity is bound to this user.
+    # @param organization_id [String, nil] Only return registrations belonging to this organization.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [WorkOS::Types::ListStruct<WorkOS::AgentRegistration>]
+    def list_registrations(
+      before: nil,
+      after: nil,
+      limit: 10,
+      order: "desc",
+      user_id: nil,
+      organization_id: nil,
+      request_options: {}
+    )
+      params = {
+        "before" => before,
+        "after" => after,
+        "limit" => limit,
+        "order" => order,
+        "user_id" => user_id,
+        "organization_id" => organization_id
+      }.compact
+      response = @client.request(
+        method: :get,
+        path: "/agents/registrations",
+        auth: true,
+        params: params,
+        request_options: request_options
+      )
+      fetch_next = ->(cursor) {
+        list_registrations(
+          before: before,
+          after: cursor,
+          limit: limit,
+          order: order,
+          user_id: user_id,
+          organization_id: organization_id,
+          request_options: request_options
+        )
+      }
+      WorkOS::Types::ListStruct.from_response(
+        response,
+        model: WorkOS::AgentRegistration,
+        filters: {before: before, limit: limit, order: order, user_id: user_id, organization_id: organization_id},
+        fetch_next: fetch_next
+      )
     end
 
     # Get an agent registration

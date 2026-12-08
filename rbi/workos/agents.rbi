@@ -24,7 +24,7 @@ module WorkOS
       params(
         name: String,
         description: T.nilable(String),
-        permissions: T.nilable(T::Array[String]),
+        permissions: T.nilable(T::Array[T.any(WorkOS::AgentBlueprintsCreateRequestPermission, String)]),
         invocable_by: T.nilable(WorkOS::AgentBlueprintsCreateRequestInvocableBy),
         invocable_as: T.nilable(WorkOS::AgentBlueprintsCreateRequestInvocableAs),
         session_settings: T.nilable(WorkOS::AgentBlueprintsCreateRequestSessionSetting),
@@ -46,7 +46,7 @@ module WorkOS
         agent_blueprint_id: String,
         name: T.nilable(String),
         description: T.nilable(String),
-        permissions: T.nilable(T::Array[String]),
+        permissions: T.nilable(T::Array[T.any(WorkOS::AgentBlueprintsUpdateRequestPermission, String)]),
         invocable_by: T.nilable(WorkOS::AgentBlueprintsUpdateRequestInvocableBy),
         invocable_as: T.nilable(WorkOS::AgentBlueprintsUpdateRequestInvocableAs),
         session_settings: T.nilable(WorkOS::AgentBlueprintsUpdateRequestSessionSetting),
@@ -106,6 +106,19 @@ module WorkOS
       ).returns(WorkOS::AgentCredentialValidation)
     end
     def create_validate(type:, credential:, audience: nil, request_options: {}); end
+
+    sig do
+      params(
+        before: T.nilable(String),
+        after: T.nilable(String),
+        limit: T.nilable(Integer),
+        order: T.nilable(String),
+        user_id: T.nilable(String),
+        organization_id: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::Types::ListStruct)
+    end
+    def list_registrations(before: nil, after: nil, limit: nil, order: nil, user_id: nil, organization_id: nil, request_options: {}); end
 
     sig do
       params(

@@ -238,6 +238,13 @@ class UserManagementTest < Minitest::Test
     refute_nil result
   end
 
+  def test_delete_cors_origin_returns_expected_result
+    stub_request(:delete, %r{\Ahttps://api\.workos\.com/user_management/cors_origins/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.user_management.delete_cors_origin(id: "stub")
+    assert_nil result
+  end
+
   def test_get_email_verification_returns_expected_result
     stub_request(:get, %r{\Ahttps://api\.workos\.com/user_management/email_verification/stub(\?|\z)})
       .to_return(body: "{}", status: 200)
@@ -293,6 +300,13 @@ class UserManagementTest < Minitest::Test
     stub_request(:get, %r{\Ahttps://api\.workos\.com/user_management/users/external_id/stub(\?|\z)})
       .to_return(body: "{}", status: 200)
     result = @client.user_management.get_user_by_external_id(external_id: "stub")
+    refute_nil result
+  end
+
+  def test_get_identity_returns_expected_result
+    stub_request(:get, %r{\Ahttps://api\.workos\.com/user_management/users/identities/stub/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.user_management.get_identity(provider: "stub", idp_id: "stub")
     refute_nil result
   end
 
@@ -556,6 +570,7 @@ class UserManagementTest < Minitest::Test
     {name: :delete_authkit_oauth_resource, verb: :delete, url: %r{\Ahttps://api\.workos\.com/user_management/authkit_oauth_resources/stub(\?|\z)}, args: {id: "stub"}},
     {name: :list_cors_origins, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/cors_origins(\?|\z)}},
     {name: :create_cors_origin, verb: :post, url: %r{\Ahttps://api\.workos\.com/user_management/cors_origins(\?|\z)}, args: {origin: "stub"}},
+    {name: :delete_cors_origin, verb: :delete, url: %r{\Ahttps://api\.workos\.com/user_management/cors_origins/stub(\?|\z)}, args: {id: "stub"}},
     {name: :get_email_verification, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/email_verification/stub(\?|\z)}, args: {id: "stub"}},
     {name: :reset_password, verb: :post, url: %r{\Ahttps://api\.workos\.com/user_management/password_reset(\?|\z)}, args: {email: "stub"}},
     {name: :confirm_password_reset, verb: :post, url: %r{\Ahttps://api\.workos\.com/user_management/password_reset/confirm(\?|\z)}, args: {token: "stub", new_password: "stub"}},
@@ -563,6 +578,7 @@ class UserManagementTest < Minitest::Test
     {name: :list_users, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/users(\?|\z)}},
     {name: :create_user, verb: :post, url: %r{\Ahttps://api\.workos\.com/user_management/users(\?|\z)}, args: {email: "stub", password: WorkOS::UserManagement::PasswordPlaintext.new(password: "stub")}},
     {name: :get_user_by_external_id, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/users/external_id/stub(\?|\z)}, args: {external_id: "stub"}},
+    {name: :get_identity, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/users/identities/stub/stub(\?|\z)}, args: {provider: "stub", idp_id: "stub"}},
     {name: :get_user, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub(\?|\z)}, args: {id: "stub"}},
     {name: :update_user, verb: :put, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub(\?|\z)}, args: {id: "stub", password: WorkOS::UserManagement::PasswordPlaintext.new(password: "stub")}},
     {name: :delete_user, verb: :delete, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub(\?|\z)}, args: {id: "stub"}},

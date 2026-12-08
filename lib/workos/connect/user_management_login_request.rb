@@ -7,19 +7,22 @@ module WorkOS
     HASH_ATTRS = {
       external_auth_id: :external_auth_id,
       user: :user,
-      user_consent_options: :user_consent_options
+      user_consent_options: :user_consent_options,
+      organization_id: :organization_id
     }.freeze
 
     attr_accessor \
       :external_auth_id,
       :user,
-      :user_consent_options
+      :user_consent_options,
+      :organization_id
 
     def initialize(json)
       hash = self.class.normalize(json)
       @external_auth_id = hash[:external_auth_id]
       @user = hash[:user] ? WorkOS::UserObject.new(hash[:user]) : nil
       @user_consent_options = (hash[:user_consent_options] || []).map { |item| item ? WorkOS::UserConsentOption.new(item) : nil }
+      @organization_id = hash[:organization_id]
     end
   end
 end
