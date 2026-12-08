@@ -938,7 +938,7 @@ class WorkloadIdentityTest < Minitest::Test
   def test_the_token_url_defaults_to_the_workos_token_endpoint
     assert_equal DEFAULT_TOKEN_URL, WorkOS::WorkloadIdentity::DEFAULT_TOKEN_URL
 
-    [{}, {token_url: nil}, {token_url: ""}, {token_url: "  "}].each do |setting|
+    [{}, {token_url: nil}, {token_url: ""}].each do |setting|
       defaulted = WorkOS::WorkloadIdentity::Credentials.new(
         client_id: CLIENT_ID,
         identity_token_provider: -> { "assertion-1" },
@@ -948,6 +948,17 @@ class WorkloadIdentityTest < Minitest::Test
       assert_equal DEFAULT_TOKEN_URL, defaulted.token_url, setting.inspect
       assert_includes defaulted.inspect, DEFAULT_TOKEN_URL
     end
+  end
+
+  # Only nil and an empty string count as not set. A value of only whitespace
+  # is a value that the caller set, such as a template that gave no URL. The
+  # default does not hide it.
+  def test_a_token_url_of_only_whitespace_is_a_configuration_error
+    stub_token_endpoint(url: DEFAULT_TOKEN_URL)
+
+    [" ", "  ", "\t", " \n"].each { |blank| assert_token_url_rejected(blank) }
+
+    assert_not_requested :any, DEFAULT_TOKEN_URL
   end
 
   def test_the_exchange_goes_to_the_default_token_url_when_none_is_set

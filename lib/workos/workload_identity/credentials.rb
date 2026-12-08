@@ -66,6 +66,8 @@ module WorkOS
       # @param token_url [String, nil] The token exchange endpoint. Defaults
       #   to `https://signin.workos.com/oauth2/token`, which serves every
       #   environment. Set only here: no environment variable is read for it.
+      #   Nil or an empty string counts as not set. A value of only
+      #   whitespace is a value that you set, and the credentials refuse it.
       #   A URL that you set must be an absolute `https` URL: the
       #   request carries the workload's identity token and the response
       #   carries the access token, so an `http` URL is refused, for
@@ -105,7 +107,7 @@ module WorkOS
         clock: nil, sleeper: nil, random: Random.new)
         @client_id = required("client_id", client_id)
         @audience = "#{AUDIENCE_PREFIX}#{@client_id}".freeze
-        @token_url = (presence(token_url) || DEFAULT_TOKEN_URL).dup.freeze
+        @token_url = token_url_or_default(token_url)
         @environment_id = presence(environment_id)&.dup&.freeze
         @resource = (presence(resource) || DEFAULT_RESOURCE).dup.freeze
         @scope = presence(scope)&.dup&.freeze
@@ -185,6 +187,15 @@ module WorkOS
 
         value = value.to_s.strip
         value.empty? ? nil : value
+      end
+
+      # The default token URL when none is set: nil and an empty string count
+      # as not set. A value of only whitespace is a value that the caller
+      # set. It is not replaced by the default, so the https check refuses it.
+      def token_url_or_default(token_url)
+        return DEFAULT_TOKEN_URL.dup.freeze if token_url.nil? || token_url.to_s.empty?
+
+        token_url.to_s.strip.freeze
       end
 
       # https only, with no exception for localhost or loopback addresses: the
