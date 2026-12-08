@@ -78,6 +78,22 @@ module WorkOS
       @proxy_key_suffix = @proxy_uri && "#{PROXY_KEY_MARKER}#{Digest::SHA256.hexdigest(@proxy_uri.to_s)}"
     end
 
+    # The API key, for a request that sends it in the body as `client_secret`:
+    # the sign-in calls on `/user_management/authenticate` and the SSO token
+    # exchange on `/sso/token`.
+    #
+    # A client with no API key (a public client running a PKCE flow) gets nil,
+    # which leaves the field out of the request.
+    #
+    # @api private
+    # @param _method_name [String] The calling method.
+    # @return [String, nil]
+    def client_secret(_method_name)
+      return @api_key if @api_key && !@api_key.empty?
+
+      nil
+    end
+
     # Parses a proxy setting into a URI, or returns nil when none is set.
     # {WorkOS::Configuration#proxy=} calls it too, so that a bad value is
     # reported where it is set. Error messages never echo the proxy URL
