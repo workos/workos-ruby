@@ -445,6 +445,27 @@ class UserManagementTest < Minitest::Test
     refute_nil result
   end
 
+  def test_list_logout_uris_returns_expected_result
+    stub_request(:get, %r{\Ahttps://api\.workos\.com/user_management/logout_uris(\?|\z)})
+      .to_return(body: '{"data": [], "list_metadata": {}}', status: 200)
+    result = @client.user_management.list_logout_uris
+    assert_kind_of WorkOS::Types::ListStruct, result
+  end
+
+  def test_create_logout_uris_returns_expected_result
+    stub_request(:post, %r{\Ahttps://api\.workos\.com/user_management/logout_uris(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.user_management.create_logout_uris(uri: "stub")
+    refute_nil result
+  end
+
+  def test_delete_logout_uris_returns_expected_result
+    stub_request(:delete, %r{\Ahttps://api\.workos\.com/user_management/logout_uris/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.user_management.delete_logout_uris(id: "stub")
+    assert_nil result
+  end
+
   def test_create_magic_auth_returns_expected_result
     stub_request(:post, %r{\Ahttps://api\.workos\.com/user_management/magic_auth(\?|\z)})
       .to_return(body: "{}", status: 200)
@@ -470,6 +491,20 @@ class UserManagementTest < Minitest::Test
     stub_request(:post, %r{\Ahttps://api\.workos\.com/user_management/redirect_uris(\?|\z)})
       .to_return(body: "{}", status: 200)
     result = @client.user_management.create_redirect_uri(uri: "stub")
+    refute_nil result
+  end
+
+  def test_get_redirect_uris_returns_expected_result
+    stub_request(:get, %r{\Ahttps://api\.workos\.com/user_management/redirect_uris/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.user_management.get_redirect_uris(id: "stub")
+    refute_nil result
+  end
+
+  def test_update_redirect_uris_returns_expected_result
+    stub_request(:patch, %r{\Ahttps://api\.workos\.com/user_management/redirect_uris/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.user_management.update_redirect_uris(id: "stub")
     refute_nil result
   end
 
@@ -597,10 +632,15 @@ class UserManagementTest < Minitest::Test
     {name: :revoke_invitation, verb: :post, url: %r{\Ahttps://api\.workos\.com/user_management/invitations/stub/revoke(\?|\z)}, args: {id: "stub"}},
     {name: :list_jwt_template, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/jwt_template(\?|\z)}},
     {name: :update_jwt_template, verb: :put, url: %r{\Ahttps://api\.workos\.com/user_management/jwt_template(\?|\z)}, args: {content: "stub"}},
+    {name: :list_logout_uris, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/logout_uris(\?|\z)}},
+    {name: :create_logout_uris, verb: :post, url: %r{\Ahttps://api\.workos\.com/user_management/logout_uris(\?|\z)}, args: {uri: "stub"}},
+    {name: :delete_logout_uris, verb: :delete, url: %r{\Ahttps://api\.workos\.com/user_management/logout_uris/stub(\?|\z)}, args: {id: "stub"}},
     {name: :create_magic_auth, verb: :post, url: %r{\Ahttps://api\.workos\.com/user_management/magic_auth(\?|\z)}, args: {email: "stub"}},
     {name: :get_magic_auth, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/magic_auth/stub(\?|\z)}, args: {id: "stub"}},
     {name: :list_redirect_uris, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/redirect_uris(\?|\z)}},
     {name: :create_redirect_uri, verb: :post, url: %r{\Ahttps://api\.workos\.com/user_management/redirect_uris(\?|\z)}, args: {uri: "stub"}},
+    {name: :get_redirect_uris, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/redirect_uris/stub(\?|\z)}, args: {id: "stub"}},
+    {name: :update_redirect_uris, verb: :patch, url: %r{\Ahttps://api\.workos\.com/user_management/redirect_uris/stub(\?|\z)}, args: {id: "stub"}},
     {name: :delete_redirect_uris, verb: :delete, url: %r{\Ahttps://api\.workos\.com/user_management/redirect_uris/stub(\?|\z)}, args: {id: "stub"}},
     {name: :list_user_authorized_applications, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub/authorized_applications(\?|\z)}, args: {user_id: "stub"}},
     {name: :delete_user_authorized_application, verb: :delete, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub/authorized_applications/stub(\?|\z)}, args: {application_id: "stub", user_id: "stub"}},

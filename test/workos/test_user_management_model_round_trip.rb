@@ -2057,6 +2057,26 @@ class UserManagementModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_logout_uri_round_trip
+    fixture = {
+      "object" => "logout_uri",
+      "id" => "stub",
+      "uri" => "stub",
+      "default" => true,
+      "created_at" => "stub",
+      "updated_at" => "stub"
+    }
+    model = WorkOS::LogoutUri.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["uri"], json[:uri]
+    assert_equal fixture["default"], json[:default]
+    assert_equal fixture["created_at"], json[:created_at]
+    assert_equal fixture["updated_at"], json[:updated_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_radar_challenge_round_trip
     fixture = {
       "object" => "radar_challenge",
@@ -2095,26 +2115,6 @@ class UserManagementModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
-  def test_authkit_oauth_resource_round_trip
-    fixture = {
-      "object" => "authkit_oauth_resource",
-      "id" => "stub",
-      "uri" => "stub",
-      "default" => true,
-      "created_at" => "stub",
-      "updated_at" => "stub"
-    }
-    model = WorkOS::AuthkitOAuthResource.new(fixture.to_json)
-    json = model.to_h
-    assert_kind_of Hash, json
-    assert_equal fixture["id"], json[:id]
-    assert_equal fixture["uri"], json[:uri]
-    assert_equal fixture["default"], json[:default]
-    assert_equal fixture["created_at"], json[:created_at]
-    assert_equal fixture["updated_at"], json[:updated_at]
-    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
-  end
-
   def test_redirect_uri_round_trip
     fixture = {
       "object" => "redirect_uri",
@@ -2132,6 +2132,16 @@ class UserManagementModelRoundTripTest < Minitest::Test
     assert_equal fixture["default"], json[:default]
     assert_equal fixture["created_at"], json[:created_at]
     assert_equal fixture["updated_at"], json[:updated_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_update_redirect_uri_round_trip
+    fixture = {
+      "default" => true
+    }
+    model = WorkOS::UpdateRedirectUri.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
@@ -2810,6 +2820,17 @@ class UserManagementModelRoundTripTest < Minitest::Test
     assert_equal fixture["updated_at"], json[:updated_at]
     assert_equal fixture["token"], json[:token]
     assert_equal fixture["accept_invitation_url"], json[:accept_invitation_url]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_logout_uris_create_request_round_trip
+    fixture = {
+      "uri" => "stub"
+    }
+    model = WorkOS::LogoutUrisCreateRequest.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["uri"], json[:uri]
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
