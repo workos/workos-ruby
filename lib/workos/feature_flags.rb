@@ -39,7 +39,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_feature_flags(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -181,7 +181,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_organization_feature_flags(
           organization_id: organization_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -228,7 +228,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_user_feature_flags(
           user_id: user_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,

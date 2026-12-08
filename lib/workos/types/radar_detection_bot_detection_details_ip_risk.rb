@@ -4,7 +4,7 @@
 
 module WorkOS
   module Types
-    class RadarDetectionBotDetectionDetailsIpRisk
+    class RadarDetectionBotDetectionDetailsIPRisk
       ABUSER = "abuser"
       ANONYMOUS = "anonymous"
       VPN = "vpn"

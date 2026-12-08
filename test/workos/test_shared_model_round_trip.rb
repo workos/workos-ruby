@@ -464,6 +464,30 @@ class SharedModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_invalid_logout_uri_error_body_round_trip
+    fixture = {
+      "code" => "invalid_logout_uri",
+      "message" => "stub"
+    }
+    model = WorkOS::InvalidLogoutUriErrorBody.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["message"], json[:message]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_invalid_wildcard_logout_uri_error_body_round_trip
+    fixture = {
+      "code" => "invalid_wildcard_logout_uri",
+      "message" => "stub"
+    }
+    model = WorkOS::InvalidWildcardLogoutUriErrorBody.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["message"], json[:message]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_connected_account_limit_reached_error_body_round_trip
     fixture = {
       "code" => "connected_account_limit_reached",
@@ -507,6 +531,30 @@ class SharedModelRoundTripTest < Minitest::Test
       "message" => "stub"
     }
     model = WorkOS::InvalidRefreshTokenErrorBody.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["message"], json[:message]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_default_redirect_uri_required_error_body_round_trip
+    fixture = {
+      "code" => "default_redirect_uri_required",
+      "message" => "stub"
+    }
+    model = WorkOS::DefaultRedirectUriRequiredErrorBody.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["message"], json[:message]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_wildcard_default_redirect_uri_not_allowed_error_body_round_trip
+    fixture = {
+      "code" => "wildcard_default_redirect_uri_not_allowed",
+      "message" => "stub"
+    }
+    model = WorkOS::WildcardDefaultRedirectUriNotAllowedErrorBody.new(fixture.to_json)
     json = model.to_h
     assert_kind_of Hash, json
     assert_equal fixture["message"], json[:message]
@@ -794,7 +842,7 @@ class SharedModelRoundTripTest < Minitest::Test
       "error" => "pkce_not_supported",
       "error_description" => "stub"
     }
-    model = WorkOS::PkceNotSupportedOAuthErrorBody.new(fixture.to_json)
+    model = WorkOS::PKCENotSupportedOAuthErrorBody.new(fixture.to_json)
     json = model.to_h
     assert_kind_of Hash, json
     assert_equal fixture["error_description"], json[:error_description]
@@ -1062,6 +1110,20 @@ class SharedModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_object_summary_round_trip
+    fixture = {
+      "id" => "stub",
+      "name" => "stub",
+      "updated_at" => nil
+    }
+    model = WorkOS::ObjectSummary.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["name"], json[:name]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_connect_application_oauth_round_trip
     fixture = {
       "object" => "connect_application",
@@ -1218,6 +1280,24 @@ class SharedModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_event_schema_round_trip
+    fixture = {
+      "object" => "event",
+      "id" => "stub",
+      "event" => "stub",
+      "data" => {},
+      "created_at" => "stub",
+      "context" => {}
+    }
+    model = WorkOS::EventSchema.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["event"], json[:event]
+    assert_equal fixture["created_at"], json[:created_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_agent_blueprint_created_round_trip
     fixture = {
       "object" => "event",
@@ -1241,6 +1321,8 @@ class SharedModelRoundTripTest < Minitest::Test
       "id" => "stub",
       "name" => "stub",
       "description" => nil,
+      "permissions_enforcement" => "stub",
+      "allowed_auth_methods" => [],
       "permissions" => [],
       "scoped_permissions" => [],
       "invocable_by" => {},
@@ -1366,6 +1448,8 @@ class SharedModelRoundTripTest < Minitest::Test
       "id" => "stub",
       "name" => "stub",
       "description" => nil,
+      "permissions_enforcement" => "stub",
+      "allowed_auth_methods" => [],
       "permissions" => [],
       "scoped_permissions" => [],
       "invocable_by" => {},
@@ -1430,6 +1514,76 @@ class SharedModelRoundTripTest < Minitest::Test
     assert_equal fixture["max_age_seconds"], json[:max_age_seconds]
     assert_equal fixture["access_token_ttl_seconds"], json[:access_token_ttl_seconds]
     assert_equal fixture["refresh_token_ttl_seconds"], json[:refresh_token_ttl_seconds]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_agent_identity_deleted_round_trip
+    fixture = {
+      "object" => "event",
+      "id" => "stub",
+      "event" => "agent.identity.deleted",
+      "data" => {},
+      "created_at" => "stub",
+      "context" => {}
+    }
+    model = WorkOS::AgentIdentityDeleted.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["created_at"], json[:created_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_agent_identity_deleted_data_round_trip
+    fixture = {
+      "object" => "agent_identity",
+      "id" => "stub",
+      "environment_id" => "stub",
+      "deleted_at" => "stub"
+    }
+    model = WorkOS::AgentIdentityDeletedData.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["environment_id"], json[:environment_id]
+    assert_equal fixture["deleted_at"], json[:deleted_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_agent_identity_merged_round_trip
+    fixture = {
+      "object" => "event",
+      "id" => "stub",
+      "event" => "agent.identity.merged",
+      "data" => {},
+      "created_at" => "stub",
+      "context" => {}
+    }
+    model = WorkOS::AgentIdentityMerged.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["created_at"], json[:created_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_agent_identity_merged_data_round_trip
+    fixture = {
+      "object" => "agent_identity_merge",
+      "from_agent_identity_id" => "stub",
+      "to_agent_identity_id" => "stub",
+      "agent_registration_id" => "stub",
+      "environment_id" => "stub",
+      "merged_at" => "stub"
+    }
+    model = WorkOS::AgentIdentityMergedData.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["from_agent_identity_id"], json[:from_agent_identity_id]
+    assert_equal fixture["to_agent_identity_id"], json[:to_agent_identity_id]
+    assert_equal fixture["agent_registration_id"], json[:agent_registration_id]
+    assert_equal fixture["environment_id"], json[:environment_id]
+    assert_equal fixture["merged_at"], json[:merged_at]
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
@@ -1660,6 +1814,8 @@ class SharedModelRoundTripTest < Minitest::Test
       "id" => "stub",
       "agent_registration_id" => "stub",
       "organization_id" => "stub",
+      "agent_identity_id" => "stub",
+      "agent_identity_merged" => true,
       "completed_by_attempt_id" => "stub",
       "claimed_by" => {},
       "completed_at" => "stub",
@@ -1947,6 +2103,244 @@ class SharedModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_application_client_access_denied_round_trip
+    fixture = {
+      "object" => "event",
+      "id" => "stub",
+      "event" => "application.client_access_denied",
+      "data" => {},
+      "created_at" => "stub",
+      "context" => {}
+    }
+    model = WorkOS::ApplicationClientAccessDenied.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["created_at"], json[:created_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_application_client_access_denied_data_round_trip
+    fixture = {
+      "client_id" => "stub",
+      "client_name" => "stub",
+      "client_kind" => "stub",
+      "protected_resource_id" => "stub",
+      "point" => "stub",
+      "allowed_clients" => "stub",
+      "reason" => "stub",
+      "known_client_family" => nil
+    }
+    model = WorkOS::ApplicationClientAccessDeniedData.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["client_id"], json[:client_id]
+    assert_equal fixture["client_name"], json[:client_name]
+    assert_equal fixture["client_kind"], json[:client_kind]
+    assert_equal fixture["protected_resource_id"], json[:protected_resource_id]
+    assert_equal fixture["point"], json[:point]
+    assert_equal fixture["allowed_clients"], json[:allowed_clients]
+    assert_equal fixture["reason"], json[:reason]
+    assert_nil json[:known_client_family]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_application_grant_created_round_trip
+    fixture = {
+      "object" => "event",
+      "id" => "stub",
+      "event" => "application.grant.created",
+      "data" => {},
+      "created_at" => "stub",
+      "context" => {}
+    }
+    model = WorkOS::ApplicationGrantCreated.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["created_at"], json[:created_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_application_grant_created_data_round_trip
+    fixture = {
+      "object" => "application_grant",
+      "id" => "stub",
+      "application_id" => "stub",
+      "application_actor" => {},
+      "kind" => "stub",
+      "organization_id" => nil,
+      "application_consent_id" => nil,
+      "application_authorization" => {},
+      "authkit_oauth_resource" => {},
+      "scopes" => [],
+      "revoked_at" => nil,
+      "created_at" => "stub",
+      "updated_at" => "stub"
+    }
+    model = WorkOS::ApplicationGrantCreatedData.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["application_id"], json[:application_id]
+    assert_nil json[:organization_id]
+    assert_nil json[:application_consent_id]
+    assert_nil json[:revoked_at]
+    assert_equal fixture["created_at"], json[:created_at]
+    assert_equal fixture["updated_at"], json[:updated_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_application_grant_created_data_application_actor_round_trip
+    fixture = {
+      "id" => "stub",
+      "kind" => "stub",
+      "user_id" => nil,
+      "organization_membership_id" => nil,
+      "agent_instance_id" => nil
+    }
+    model = WorkOS::ApplicationGrantCreatedDataApplicationActor.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_nil json[:user_id]
+    assert_nil json[:organization_membership_id]
+    assert_nil json[:agent_instance_id]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_application_grant_created_data_application_authorization_round_trip
+    fixture = {
+      "id" => "stub",
+      "kind" => "stub",
+      "authkit_authorization_code_id" => nil,
+      "device_authorization_id" => nil,
+      "session_refresh_token_id" => nil,
+      "connection_id" => nil,
+      "issuer_trust_id" => nil,
+      "application_credential_id" => nil,
+      "parent_application_grant_id" => nil,
+      "session_id" => nil,
+      "workos_api_key_id" => nil,
+      "agent_registration_id" => nil
+    }
+    model = WorkOS::ApplicationGrantCreatedDataApplicationAuthorization.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_nil json[:authkit_authorization_code_id]
+    assert_nil json[:device_authorization_id]
+    assert_nil json[:session_refresh_token_id]
+    assert_nil json[:connection_id]
+    assert_nil json[:issuer_trust_id]
+    assert_nil json[:application_credential_id]
+    assert_nil json[:parent_application_grant_id]
+    assert_nil json[:session_id]
+    assert_nil json[:workos_api_key_id]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_application_grant_created_data_authkit_oauth_resource_round_trip
+    fixture = {
+      "id" => "stub",
+      "kind" => "stub",
+      "uri" => "stub"
+    }
+    model = WorkOS::ApplicationGrantCreatedDataAuthkitOAuthResource.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["uri"], json[:uri]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_application_grant_downscoped_round_trip
+    fixture = {
+      "object" => "event",
+      "id" => "stub",
+      "event" => "application.grant.downscoped",
+      "data" => {},
+      "created_at" => "stub",
+      "context" => {}
+    }
+    model = WorkOS::ApplicationGrantDownscoped.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["created_at"], json[:created_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_application_grant_downscoped_data_round_trip
+    fixture = {
+      "object" => "application_grant",
+      "id" => "stub",
+      "kind" => "stub",
+      "application_id" => "stub",
+      "organization_id" => nil,
+      "application_consent_id" => nil,
+      "application_actor_id" => "stub",
+      "application_authorization_id" => "stub",
+      "authkit_oauth_resource_id" => "stub",
+      "removed_scopes" => []
+    }
+    model = WorkOS::ApplicationGrantDownscopedData.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["application_id"], json[:application_id]
+    assert_nil json[:organization_id]
+    assert_nil json[:application_consent_id]
+    assert_equal fixture["application_actor_id"], json[:application_actor_id]
+    assert_equal fixture["application_authorization_id"], json[:application_authorization_id]
+    assert_equal fixture["authkit_oauth_resource_id"], json[:authkit_oauth_resource_id]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_application_grant_revoked_round_trip
+    fixture = {
+      "object" => "event",
+      "id" => "stub",
+      "event" => "application.grant.revoked",
+      "data" => {},
+      "created_at" => "stub",
+      "context" => {}
+    }
+    model = WorkOS::ApplicationGrantRevoked.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["created_at"], json[:created_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_application_grant_revoked_data_round_trip
+    fixture = {
+      "object" => "application_grant",
+      "id" => "stub",
+      "kind" => "stub",
+      "application_id" => "stub",
+      "organization_id" => nil,
+      "application_consent_id" => nil,
+      "revoked_at" => nil,
+      "application_actor_id" => "stub",
+      "application_authorization_id" => "stub",
+      "authkit_oauth_resource_id" => "stub"
+    }
+    model = WorkOS::ApplicationGrantRevokedData.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["application_id"], json[:application_id]
+    assert_nil json[:organization_id]
+    assert_nil json[:application_consent_id]
+    assert_nil json[:revoked_at]
+    assert_equal fixture["application_actor_id"], json[:application_actor_id]
+    assert_equal fixture["application_authorization_id"], json[:application_authorization_id]
+    assert_equal fixture["authkit_oauth_resource_id"], json[:authkit_oauth_resource_id]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_application_token_exchange_failed_round_trip
     fixture = {
       "object" => "event",
@@ -1969,6 +2363,9 @@ class SharedModelRoundTripTest < Minitest::Test
       "grant_type" => "stub",
       "client_id" => "stub",
       "issuer" => nil,
+      "unverified_email" => nil,
+      "unverified_email_domain" => nil,
+      "signature_verified" => true,
       "error" => {}
     }
     model = WorkOS::ApplicationTokenExchangeFailedData.new(fixture.to_json)
@@ -2978,6 +3375,57 @@ class SharedModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_protected_resource_created_round_trip
+    fixture = {
+      "object" => "event",
+      "id" => "stub",
+      "event" => "protected_resource.created",
+      "data" => {},
+      "created_at" => "stub",
+      "context" => {}
+    }
+    model = WorkOS::ProtectedResourceCreated.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["created_at"], json[:created_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_protected_resource_deleted_round_trip
+    fixture = {
+      "object" => "event",
+      "id" => "stub",
+      "event" => "protected_resource.deleted",
+      "data" => {},
+      "created_at" => "stub",
+      "context" => {}
+    }
+    model = WorkOS::ProtectedResourceDeleted.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["created_at"], json[:created_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_protected_resource_updated_round_trip
+    fixture = {
+      "object" => "event",
+      "id" => "stub",
+      "event" => "protected_resource.updated",
+      "data" => {},
+      "created_at" => "stub",
+      "context" => {}
+    }
+    model = WorkOS::ProtectedResourceUpdated.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["created_at"], json[:created_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_radar_challenge_created_round_trip
     fixture = {
       "object" => "event",
@@ -3300,6 +3748,25 @@ class SharedModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_protected_resource_permission_round_trip
+    fixture = {
+      "object" => "protected_resource_permission",
+      "permission_id" => "stub",
+      "permission_slug" => "stub",
+      "kind" => "stub",
+      "created_at" => "stub",
+      "updated_at" => "stub"
+    }
+    model = WorkOS::ProtectedResourcePermission.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["permission_id"], json[:permission_id]
+    assert_equal fixture["permission_slug"], json[:permission_slug]
+    assert_equal fixture["created_at"], json[:created_at]
+    assert_equal fixture["updated_at"], json[:updated_at]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_radar_detection_bot_detection_signal_round_trip
     fixture = {
       "signal" => "stub",
@@ -3316,7 +3783,7 @@ class SharedModelRoundTripTest < Minitest::Test
       "count" => 1,
       "window_minutes" => 1
     }
-    model = WorkOS::RadarDetectionIpSignUps.new(fixture.to_json)
+    model = WorkOS::RadarDetectionIPSignUps.new(fixture.to_json)
     json = model.to_h
     assert_kind_of Hash, json
     assert_equal fixture["count"], json[:count]
@@ -3643,6 +4110,17 @@ class SharedModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_event_list_list_metadata_round_trip
+    fixture = {
+      "after" => nil
+    }
+    model = WorkOS::EventListListMetadata.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_nil json[:after]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_event_context_google_analytics_session_round_trip
     fixture = {
       "containerId" => "stub",
@@ -3684,49 +4162,6 @@ class SharedModelRoundTripTest < Minitest::Test
     assert_kind_of Hash, json
     assert_equal fixture["error_description"], json[:error_description]
     assert_equal fixture["email"], json[:email]
-    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
-  end
-
-  def test_object_summary_round_trip
-    fixture = {
-      "id" => "stub",
-      "name" => "stub",
-      "updated_at" => nil
-    }
-    model = WorkOS::ObjectSummary.new(fixture.to_json)
-    json = model.to_h
-    assert_kind_of Hash, json
-    assert_equal fixture["id"], json[:id]
-    assert_equal fixture["name"], json[:name]
-    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
-  end
-
-  def test_event_schema_round_trip
-    fixture = {
-      "object" => "event",
-      "id" => "stub",
-      "event" => "stub",
-      "data" => {},
-      "created_at" => "stub",
-      "context" => {}
-    }
-    model = WorkOS::EventSchema.new(fixture.to_json)
-    json = model.to_h
-    assert_kind_of Hash, json
-    assert_equal fixture["id"], json[:id]
-    assert_equal fixture["event"], json[:event]
-    assert_equal fixture["created_at"], json[:created_at]
-    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
-  end
-
-  def test_event_list_list_metadata_round_trip
-    fixture = {
-      "after" => nil
-    }
-    model = WorkOS::EventListListMetadata.new(fixture.to_json)
-    json = model.to_h
-    assert_kind_of Hash, json
-    assert_nil json[:after]
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 end

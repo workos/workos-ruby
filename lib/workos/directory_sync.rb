@@ -48,7 +48,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_directories(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -156,7 +156,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_groups_for_directory(
           directory_id: directory_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -234,7 +234,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_users_for_directory(
           directory_id: directory_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -310,7 +310,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_groups(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -391,7 +391,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_users(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
