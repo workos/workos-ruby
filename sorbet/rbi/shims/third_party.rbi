@@ -16,6 +16,19 @@ module JWT
   class ExpiredSignature < DecodeError; end
   class IncorrectAlgorithm < DecodeError; end
   class VerificationError < DecodeError; end
+  class JWKError < DecodeError; end
+  class EncodedToken; end
+
+  module JWA
+    class Hmac; end
+    class None; end
+    class Ps; end
+    class Rsa; end
+  end
+
+  module JWK
+    class RSA; end
+  end
 end
 
 module Aws
