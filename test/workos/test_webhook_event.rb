@@ -51,6 +51,14 @@ class WebhookEventTest < Minitest::Test
     "value" => true
   }.freeze
 
+  VAULT_DATA = {
+    "actor_id" => "user_01EHZNVPK3SFK441A1RGBFSHRT",
+    "actor_source" => "api",
+    "actor_name" => "Jane Doe",
+    "kv_name" => "api-token",
+    "key_id" => "key_01EHZNVPK3SFK441A1RGBFSHRT"
+  }.freeze
+
   # event name => [expected data model, sample data]
   FEATURE_FLAG_EVENTS = {
     "feature_flags.flag.created" => ["WorkOS::FeatureFlagsFlagCreatedData", FLAG_DATA],
@@ -117,6 +125,57 @@ class WebhookEventTest < Minitest::Test
 
     assert_equal "advanced-analytics", flag.slug
     assert_equal "jane@example.com", flag.owner.email
+  end
+
+  # The models that the next generated update adds (workos-ruby#597). Until
+  # that update is on main, the events of these models keep a Hash.
+  MODELS_OF_THE_NEXT_UPDATE = %w[
+    AgentIdentityDeletedData
+    AgentIdentityMergedData
+    ApplicationClientAccessDeniedData
+    ApplicationGrantCreatedData
+    ApplicationGrantDownscopedData
+    ApplicationGrantRevokedData
+    ProtectedResource
+  ].freeze
+
+  # A wrong model name in the map does not raise: the event falls back to a
+  # Hash. So each entry has a test that its name is a model of the SDK.
+  WorkOS::WebhookEvent::EVENT_DATA_MODELS.each do |event_name, model_name|
+    next if model_name.nil?
+
+    define_method("test_#{event_name.tr(".", "_")}_maps_to_a_model") do
+      short_name = model_name.split("::").last
+      if MODELS_OF_THE_NEXT_UPDATE.include?(short_name) && !Object.const_defined?(model_name)
+        skip "#{model_name} comes with the next generated update"
+      end
+
+      event = construct(event_name, {"id" => "thing_01"})
+
+      assert_equal event_name, event.event
+      assert_instance_of Object.const_get(model_name), event.data
+    end
+  end
+
+  def test_vault_event_data_exposes_its_fields
+    data = construct("vault.data.created", VAULT_DATA).data
+
+    assert_instance_of WorkOS::VaultDataCreatedData, data
+    VAULT_DATA.each { |key, value| assert_equal value, data.public_send(key) }
+  end
+
+  def test_waitlist_user_event_data_is_the_waitlist_user
+    user = construct("waitlist_user.created", {"id" => "waitlist_user_01", "email" => "jane@example.com"}).data
+
+    assert_instance_of WorkOS::WaitlistUser, user
+    assert_equal "waitlist_user_01", user.id
+    assert_equal "jane@example.com", user.email
+  end
+
+  def test_entry_with_nil_stays_a_hash
+    event = construct("user.created", {"id" => "user_01"})
+
+    assert_equal({"id" => "user_01"}, event.data)
   end
 
   def test_unknown_event_data_stays_a_hash
