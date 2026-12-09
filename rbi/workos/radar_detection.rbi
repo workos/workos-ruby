@@ -45,10 +45,10 @@ module WorkOS
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def challenge_type=(value); end
 
-    sig { returns(T.nilable(WorkOS::RadarDetectionEvidence)) }
+    sig { returns(T.nilable(T.any(WorkOS::BotDetection, WorkOS::BruteForceAttack, WorkOS::DomainProtections, WorkOS::ImpossibleTravel, WorkOS::RepeatSignUp, WorkOS::StaleAccount, WorkOS::UnrecognizedDevice, WorkOS::RadarDetectionEvidenceRestriction))) }
     def evidence; end
 
-    sig { params(value: T.nilable(WorkOS::RadarDetectionEvidence)).returns(T.nilable(WorkOS::RadarDetectionEvidence)) }
+    sig { params(value: T.nilable(T.any(WorkOS::BotDetection, WorkOS::BruteForceAttack, WorkOS::DomainProtections, WorkOS::ImpossibleTravel, WorkOS::RepeatSignUp, WorkOS::StaleAccount, WorkOS::UnrecognizedDevice, WorkOS::RadarDetectionEvidenceRestriction))).returns(T.nilable(T.any(WorkOS::BotDetection, WorkOS::BruteForceAttack, WorkOS::DomainProtections, WorkOS::ImpossibleTravel, WorkOS::RepeatSignUp, WorkOS::StaleAccount, WorkOS::UnrecognizedDevice, WorkOS::RadarDetectionEvidenceRestriction))) }
     def evidence=(value); end
 
     sig { returns(String) }
