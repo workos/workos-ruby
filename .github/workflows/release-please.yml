@@ -45,6 +45,11 @@ jobs:
   # release-please gives a commit with no files to each provider and, because
   # of exclude-paths, not to the SDK. Set "release-as" on that one package in
   # release-please-config.json, and remove it after the release.
+  #
+  # Do not add a CHANGELOG.md file to a new provider gem. release-please
+  # creates the file in the first release PR. If a file with only the line
+  # `# Changelog` is there, release-please moves that line to the end of the
+  # file as `## Changelog`.
   release-please:
     runs-on: ubuntu-latest
     outputs:
