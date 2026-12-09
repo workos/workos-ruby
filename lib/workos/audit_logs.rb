@@ -101,7 +101,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_actions(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -148,7 +148,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_action_schemas(
           action_name: action_name,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,

@@ -163,7 +163,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_user_auth_factors(
           userland_user_id: userland_user_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,

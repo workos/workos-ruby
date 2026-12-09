@@ -39,10 +39,10 @@ module WorkOS
     sig { params(value: T.nilable(T::Array[String])).returns(T.nilable(T::Array[String])) }
     def browser_signals=(value); end
 
-    sig { returns(T.nilable(WorkOS::RadarDetectionIpSignUps)) }
+    sig { returns(T.nilable(WorkOS::RadarDetectionIPSignUps)) }
     def ip_sign_ups; end
 
-    sig { params(value: T.nilable(WorkOS::RadarDetectionIpSignUps)).returns(T.nilable(WorkOS::RadarDetectionIpSignUps)) }
+    sig { params(value: T.nilable(WorkOS::RadarDetectionIPSignUps)).returns(T.nilable(WorkOS::RadarDetectionIPSignUps)) }
     def ip_sign_ups=(value); end
 
     sig { returns(T.nilable(WorkOS::RadarDetectionDomainSignUps)) }

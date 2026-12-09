@@ -7,7 +7,8 @@ module WorkOS
     class CustomProviderDefinitionAuthenticateVia
       REQUEST_BODY = "request_body"
       BASIC_AUTH_HEADER = "basic_auth_header"
-      ALL = [REQUEST_BODY, BASIC_AUTH_HEADER].freeze
+      NONE = "none"
+      ALL = [REQUEST_BODY, BASIC_AUTH_HEADER, NONE].freeze
     end
   end
 end

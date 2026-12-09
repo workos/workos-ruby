@@ -24,6 +24,8 @@ module WorkOS
       params(
         name: String,
         description: T.nilable(String),
+        permissions_enforcement: T.nilable(String),
+        allowed_auth_methods: T.nilable(T::Array[String]),
         permissions: T.nilable(T::Array[T.any(WorkOS::AgentBlueprintsCreateRequestPermission, String)]),
         invocable_by: T.nilable(WorkOS::AgentBlueprintsCreateRequestInvocableBy),
         invocable_as: T.nilable(WorkOS::AgentBlueprintsCreateRequestInvocableAs),
@@ -31,7 +33,7 @@ module WorkOS
         request_options: T::Hash[Symbol, T.untyped]
       ).returns(WorkOS::AgentBlueprint)
     end
-    def create_blueprint(name:, description: nil, permissions: nil, invocable_by: nil, invocable_as: nil, session_settings: nil, request_options: {}); end
+    def create_blueprint(name:, description: nil, permissions_enforcement: nil, allowed_auth_methods: nil, permissions: nil, invocable_by: nil, invocable_as: nil, session_settings: nil, request_options: {}); end
 
     sig do
       params(
@@ -46,6 +48,9 @@ module WorkOS
         agent_blueprint_id: String,
         name: T.nilable(String),
         description: T.nilable(String),
+        permissions_enforcement: T.nilable(String),
+        allowed_auth_methods: T.nilable(T::Array[String]),
+        revoke_existing_grants: T.nilable(T::Boolean),
         permissions: T.nilable(T::Array[T.any(WorkOS::AgentBlueprintsUpdateRequestPermission, String)]),
         invocable_by: T.nilable(WorkOS::AgentBlueprintsUpdateRequestInvocableBy),
         invocable_as: T.nilable(WorkOS::AgentBlueprintsUpdateRequestInvocableAs),
@@ -53,7 +58,7 @@ module WorkOS
         request_options: T::Hash[Symbol, T.untyped]
       ).returns(WorkOS::AgentBlueprint)
     end
-    def update_blueprint(agent_blueprint_id:, name: nil, description: nil, permissions: nil, invocable_by: nil, invocable_as: nil, session_settings: nil, request_options: {}); end
+    def update_blueprint(agent_blueprint_id:, name: nil, description: nil, permissions_enforcement: nil, allowed_auth_methods: nil, revoke_existing_grants: nil, permissions: nil, invocable_by: nil, invocable_as: nil, session_settings: nil, request_options: {}); end
 
     sig do
       params(

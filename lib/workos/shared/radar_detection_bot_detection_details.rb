@@ -30,7 +30,7 @@ module WorkOS
       @ip_risk = hash[:ip_risk] || []
       @email_pattern = hash[:email_pattern] || []
       @browser_signals = hash[:browser_signals] || []
-      @ip_sign_ups = hash[:ip_sign_ups] ? WorkOS::RadarDetectionIpSignUps.new(hash[:ip_sign_ups]) : nil
+      @ip_sign_ups = hash[:ip_sign_ups] ? WorkOS::RadarDetectionIPSignUps.new(hash[:ip_sign_ups]) : nil
       @domain_sign_ups = hash[:domain_sign_ups] ? WorkOS::RadarDetectionDomainSignUps.new(hash[:domain_sign_ups]) : nil
     end
   end
