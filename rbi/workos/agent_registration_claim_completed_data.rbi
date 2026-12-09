@@ -33,6 +33,18 @@ module WorkOS
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def organization_id=(value); end
 
+    sig { returns(T.nilable(String)) }
+    def agent_identity_id; end
+
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
+    def agent_identity_id=(value); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def agent_identity_merged; end
+
+    sig { params(value: T.nilable(T::Boolean)).returns(T.nilable(T::Boolean)) }
+    def agent_identity_merged=(value); end
+
     sig { returns(String) }
     def completed_by_attempt_id; end
 

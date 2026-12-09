@@ -45,7 +45,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_organizations(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -249,7 +249,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_authorized_applications(
           organization_id: organization_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,

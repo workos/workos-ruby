@@ -39,7 +39,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_blueprints(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -57,6 +57,8 @@ module WorkOS
     # Create an agent blueprint
     # @param name [String] Human-readable name of the agent blueprint.
     # @param description [String, nil] Human-readable description of the agent blueprint.
+    # @param permissions_enforcement [WorkOS::Types::AgentBlueprintsCreateRequestPermissionsEnforcement, nil] How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. Defaults to `rbac`. `static` is only available to teams in the protected resources beta.
+    # @param allowed_auth_methods [Array<WorkOS::Types::AgentBlueprintsCreateRequestAllowedAuthMethods>, nil] Authorization methods that may mint grants or sessions for this blueprint, within what the environment allows: `api_key`, `mcp`, `ema`, and `agent_registration`. Defaults to `api_key`, `mcp` and `ema`. An empty list allows none.
     # @param permissions [Array<WorkOS::AgentBlueprintsCreateRequestPermission, String>, nil] Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once.
     # @param invocable_by [WorkOS::AgentBlueprintsCreateRequestInvocableBy, nil] Who may mint sessions from this blueprint.
     # @param invocable_as [WorkOS::AgentBlueprintsCreateRequestInvocableAs, nil] How sessions may be minted from this blueprint.
@@ -66,6 +68,8 @@ module WorkOS
     def create_blueprint(
       name:,
       description: nil,
+      permissions_enforcement: nil,
+      allowed_auth_methods: nil,
       permissions: nil,
       invocable_by: nil,
       invocable_as: nil,
@@ -75,6 +79,8 @@ module WorkOS
       body = {
         "name" => name,
         "description" => description,
+        "permissions_enforcement" => permissions_enforcement,
+        "allowed_auth_methods" => allowed_auth_methods,
         "permissions" => permissions,
         "invocable_by" => invocable_by,
         "invocable_as" => invocable_as,
@@ -115,6 +121,9 @@ module WorkOS
     # @param agent_blueprint_id [String] The unique ID of the agent blueprint.
     # @param name [String, nil] Human-readable name of the agent blueprint.
     # @param description [String, nil] Human-readable description of the agent blueprint. Pass `null` to clear it.
+    # @param permissions_enforcement [WorkOS::Types::AgentBlueprintsUpdateRequestPermissionsEnforcement, nil] How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. `static` is only available to teams in the protected resources beta.
+    # @param allowed_auth_methods [Array<WorkOS::Types::AgentBlueprintsUpdateRequestAllowedAuthMethods>, nil] Authorization methods that may mint grants or sessions for this blueprint. Removing a method refuses new grants and sessions through it at once; grants already issued through it stay live unless `revoke_existing_grants` is `true`.
+    # @param revoke_existing_grants [Boolean, nil] When `true`, revokes the live grants of this blueprint's agents that were issued through an authorization method the blueprint no longer allows after this update. Defaults to `false`.
     # @param permissions [Array<WorkOS::AgentBlueprintsUpdateRequestPermission, String>, nil] Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once.
     # @param invocable_by [WorkOS::AgentBlueprintsUpdateRequestInvocableBy, nil] Who may mint sessions from this blueprint. Omitted lists are left unchanged.
     # @param invocable_as [WorkOS::AgentBlueprintsUpdateRequestInvocableAs, nil] How sessions may be minted from this blueprint. Omitted lists are left unchanged.
@@ -125,6 +134,9 @@ module WorkOS
       agent_blueprint_id:,
       name: nil,
       description: WorkOS::OMIT,
+      permissions_enforcement: nil,
+      allowed_auth_methods: nil,
+      revoke_existing_grants: nil,
       permissions: nil,
       invocable_by: nil,
       invocable_as: nil,
@@ -133,6 +145,9 @@ module WorkOS
     )
       body = {
         "name" => name,
+        "permissions_enforcement" => permissions_enforcement,
+        "allowed_auth_methods" => allowed_auth_methods,
+        "revoke_existing_grants" => revoke_existing_grants,
         "permissions" => permissions,
         "invocable_by" => invocable_by,
         "invocable_as" => invocable_as,
@@ -329,7 +344,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_registrations(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -419,7 +434,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_instances(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -510,7 +525,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_sessions(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,

@@ -27,6 +27,12 @@ module WorkOS
     sig { params(value: String).returns(String) }
     def agent_instance_session_id=(value); end
 
+    sig { returns(T.nilable(String)) }
+    def application_grant_id; end
+
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
+    def application_grant_id=(value); end
+
     sig { returns(String) }
     def organization_id; end
 

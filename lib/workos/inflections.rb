@@ -7,6 +7,8 @@
 # CamelCase inference disagrees with the canonical class name.
 WORKOS_INFLECTIONS = {
   "access_denied_oauth_error_body" => "AccessDeniedOAuthErrorBody",
+  "application_grant_created_data_authkit_oauth_resource" => "ApplicationGrantCreatedDataAuthkitOAuthResource",
+  "application_grant_created_data_authkit_oauth_resource_kind" => "ApplicationGrantCreatedDataAuthkitOAuthResourceKind",
   "authenticate_response_oauth_token" => "AuthenticateResponseOAuthToken",
   "authentication_method_not_allowed_oauth_error_body" => "AuthenticationMethodNotAllowedOAuthErrorBody",
   "authentication_mfa_failed" => "AuthenticationMFAFailed",
@@ -90,7 +92,9 @@ WORKOS_INFLECTIONS = {
   "patch_connection_oidc_options_token_authentication_method" => "PatchConnectionOIDCOptionsTokenAuthenticationMethod",
   "patch_connection_saml_options" => "PatchConnectionSAMLOptions",
   "pkce" => "PKCE",
-  "pkce_not_supported_oauth_error_body" => "PkceNotSupportedOAuthErrorBody",
+  "pkce_not_supported_oauth_error_body" => "PKCENotSupportedOAuthErrorBody",
+  "radar_detection_bot_detection_details_ip_risk" => "RadarDetectionBotDetectionDetailsIPRisk",
+  "radar_detection_ip_sign_ups" => "RadarDetectionIPSignUps",
   "saml_idp_signing_certificate" => "SAMLIdpSigningCertificate",
   "saml_idp_signing_certificate_list" => "SAMLIdpSigningCertificateList",
   "saml_sp_encryption_certificate" => "SAMLSpEncryptionCertificate",

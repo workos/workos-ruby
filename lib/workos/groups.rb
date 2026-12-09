@@ -45,7 +45,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_organization_groups(
           organization_id: organization_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -194,7 +194,7 @@ module WorkOS
         list_group_organization_memberships(
           organization_id: organization_id,
           group_id: group_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,

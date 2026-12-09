@@ -11,6 +11,13 @@ class VaultTest < Minitest::Test
     @client = WorkOS::Client.new(api_key: "sk_test_123")
   end
 
+  def test_list_keys_returns_expected_result
+    stub_request(:get, %r{\Ahttps://api\.workos\.com/vault/v1/keys(\?|\z)})
+      .to_return(body: '{"data": [], "list_metadata": {}}', status: 200)
+    result = @client.vault.list_keys
+    assert_kind_of WorkOS::Types::ListStruct, result
+  end
+
   def test_create_data_key_returns_expected_result
     stub_request(:post, %r{\Ahttps://api\.workos\.com/vault/v1/keys/data-key(\?|\z)})
       .to_return(body: "{}", status: 200)
@@ -25,10 +32,38 @@ class VaultTest < Minitest::Test
     refute_nil result
   end
 
+  def test_update_metadata_returns_expected_result
+    stub_request(:put, %r{\Ahttps://api\.workos\.com/vault/v1/keys/metadata(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.vault.update_metadata(key_context: {})
+    refute_nil result
+  end
+
   def test_create_rekey_returns_expected_result
     stub_request(:post, %r{\Ahttps://api\.workos\.com/vault/v1/keys/rekey(\?|\z)})
       .to_return(body: "{}", status: 200)
     result = @client.vault.create_rekey(context: {}, encrypted_keys: "stub")
+    refute_nil result
+  end
+
+  def test_get_key_returns_expected_result
+    stub_request(:get, %r{\Ahttps://api\.workos\.com/vault/v1/keys/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.vault.get_key(id: "stub")
+    refute_nil result
+  end
+
+  def test_update_key_returns_expected_result
+    stub_request(:put, %r{\Ahttps://api\.workos\.com/vault/v1/keys/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.vault.update_key(id: "stub", rotation_period: 1)
+    refute_nil result
+  end
+
+  def test_delete_key_returns_expected_result
+    stub_request(:delete, %r{\Ahttps://api\.workos\.com/vault/v1/keys/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.vault.delete_key(id: "stub")
     refute_nil result
   end
 
@@ -90,9 +125,14 @@ class VaultTest < Minitest::Test
 
   # Parameterized authentication error tests (one per endpoint).
   [
+    {name: :list_keys, verb: :get, url: %r{\Ahttps://api\.workos\.com/vault/v1/keys(\?|\z)}},
     {name: :create_data_key, verb: :post, url: %r{\Ahttps://api\.workos\.com/vault/v1/keys/data-key(\?|\z)}, args: {context: {}}},
     {name: :create_decrypt, verb: :post, url: %r{\Ahttps://api\.workos\.com/vault/v1/keys/decrypt(\?|\z)}, args: {keys: "stub"}},
+    {name: :update_metadata, verb: :put, url: %r{\Ahttps://api\.workos\.com/vault/v1/keys/metadata(\?|\z)}, args: {key_context: {}}},
     {name: :create_rekey, verb: :post, url: %r{\Ahttps://api\.workos\.com/vault/v1/keys/rekey(\?|\z)}, args: {context: {}, encrypted_keys: "stub"}},
+    {name: :get_key, verb: :get, url: %r{\Ahttps://api\.workos\.com/vault/v1/keys/stub(\?|\z)}, args: {id: "stub"}},
+    {name: :update_key, verb: :put, url: %r{\Ahttps://api\.workos\.com/vault/v1/keys/stub(\?|\z)}, args: {id: "stub", rotation_period: 1}},
+    {name: :delete_key, verb: :delete, url: %r{\Ahttps://api\.workos\.com/vault/v1/keys/stub(\?|\z)}, args: {id: "stub"}},
     {name: :list_kv, verb: :get, url: %r{\Ahttps://api\.workos\.com/vault/v1/kv(\?|\z)}},
     {name: :create_kv, verb: :post, url: %r{\Ahttps://api\.workos\.com/vault/v1/kv(\?|\z)}, args: {key_context: {}, name: "stub", value: "stub"}},
     {name: :get_name, verb: :get, url: %r{\Ahttps://api\.workos\.com/vault/v1/kv/name/stub(\?|\z)}, args: {name: "stub"}},

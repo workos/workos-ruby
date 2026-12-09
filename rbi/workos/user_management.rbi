@@ -456,6 +456,33 @@ module WorkOS
 
     sig do
       params(
+        before: T.nilable(String),
+        after: T.nilable(String),
+        limit: T.nilable(Integer),
+        order: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::Types::ListStruct)
+    end
+    def list_logout_uris(before: nil, after: nil, limit: nil, order: nil, request_options: {}); end
+
+    sig do
+      params(
+        uri: String,
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::LogoutUri)
+    end
+    def create_logout_uris(uri:, request_options: {}); end
+
+    sig do
+      params(
+        id: String,
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(NilClass)
+    end
+    def delete_logout_uris(id:, request_options: {}); end
+
+    sig do
+      params(
         email: String,
         invitation_token: T.nilable(String),
         ip_address: T.nilable(String),
@@ -494,6 +521,23 @@ module WorkOS
       ).returns(WorkOS::RedirectUri)
     end
     def create_redirect_uri(uri:, request_options: {}); end
+
+    sig do
+      params(
+        id: String,
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::RedirectUri)
+    end
+    def get_redirect_uris(id:, request_options: {}); end
+
+    sig do
+      params(
+        id: String,
+        default: T.nilable(T::Boolean),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::RedirectUri)
+    end
+    def update_redirect_uris(id:, default: nil, request_options: {}); end
 
     sig do
       params(

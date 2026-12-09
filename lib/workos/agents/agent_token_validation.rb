@@ -8,6 +8,7 @@ module WorkOS
       valid: :valid,
       agent_instance_id: :agent_instance_id,
       agent_instance_session_id: :agent_instance_session_id,
+      application_grant_id: :application_grant_id,
       organization_id: :organization_id,
       permissions: :permissions,
       intent: :intent,
@@ -19,6 +20,7 @@ module WorkOS
       :valid,
       :agent_instance_id,
       :agent_instance_session_id,
+      :application_grant_id,
       :organization_id,
       :permissions,
       :intent,
@@ -30,6 +32,7 @@ module WorkOS
       @valid = hash[:valid]
       @agent_instance_id = hash[:agent_instance_id]
       @agent_instance_session_id = hash[:agent_instance_session_id]
+      @application_grant_id = hash[:application_grant_id]
       @organization_id = hash[:organization_id]
       @permissions = hash[:permissions] || []
       @intent = hash[:intent]

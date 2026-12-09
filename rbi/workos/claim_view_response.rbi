@@ -21,10 +21,10 @@ module WorkOS
     sig { params(value: String).returns(String) }
     def status=(value); end
 
-    sig { returns(String) }
+    sig { returns(T.nilable(String)) }
     def user_code; end
 
-    sig { params(value: String).returns(String) }
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def user_code=(value); end
 
     sig { returns(T::Array[WorkOS::ClaimViewResponseOrganization]) }
@@ -32,6 +32,30 @@ module WorkOS
 
     sig { params(value: T::Array[WorkOS::ClaimViewResponseOrganization]).returns(T::Array[WorkOS::ClaimViewResponseOrganization]) }
     def organizations=(value); end
+
+    sig { returns(T.nilable(WorkOS::ClaimViewResponseAgentClient)) }
+    def agent_client; end
+
+    sig { params(value: T.nilable(WorkOS::ClaimViewResponseAgentClient)).returns(T.nilable(WorkOS::ClaimViewResponseAgentClient)) }
+    def agent_client=(value); end
+
+    sig { returns(T.nilable(WorkOS::ClaimViewResponseResource)) }
+    def resource; end
+
+    sig { params(value: T.nilable(WorkOS::ClaimViewResponseResource)).returns(T.nilable(WorkOS::ClaimViewResponseResource)) }
+    def resource=(value); end
+
+    sig { returns(T.nilable(WorkOS::ClaimViewResponseOrganization)) }
+    def organization; end
+
+    sig { params(value: T.nilable(WorkOS::ClaimViewResponseOrganization)).returns(T.nilable(WorkOS::ClaimViewResponseOrganization)) }
+    def organization=(value); end
+
+    sig { returns(T.nilable(T::Array[WorkOS::ClaimViewResponseAgentProfile])) }
+    def agent_profiles; end
+
+    sig { params(value: T.nilable(T::Array[WorkOS::ClaimViewResponseAgentProfile])).returns(T.nilable(T::Array[WorkOS::ClaimViewResponseAgentProfile])) }
+    def agent_profiles=(value); end
 
     sig { returns(T::Hash[Symbol, T.untyped]) }
     def to_h; end

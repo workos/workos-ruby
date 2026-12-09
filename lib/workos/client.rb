@@ -28,10 +28,6 @@ module WorkOS
       @sso ||= WorkOS::SSO.new(self)
     end
 
-    def pipes
-      @pipes ||= WorkOS::Pipes.new(self)
-    end
-
     def directory_sync
       @directory_sync ||= WorkOS::DirectorySync.new(self)
     end
@@ -56,12 +52,12 @@ module WorkOS
       @api_keys ||= WorkOS::ApiKeys.new(self)
     end
 
-    def pipes_provider
-      @pipes_provider ||= WorkOS::PipesProvider.new(self)
-    end
-
     def groups
       @groups ||= WorkOS::Groups.new(self)
+    end
+
+    def pipes
+      @pipes ||= WorkOS::Pipes.new(self)
     end
 
     def organizations_issuer_trusts
@@ -74,6 +70,10 @@ module WorkOS
 
     def admin_portal
       @admin_portal ||= WorkOS::AdminPortal.new(self)
+    end
+
+    def protected_resources
+      @protected_resources ||= WorkOS::ProtectedResources.new(self)
     end
 
     def radar

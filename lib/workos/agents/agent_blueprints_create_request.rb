@@ -7,6 +7,8 @@ module WorkOS
     HASH_ATTRS = {
       name: :name,
       description: :description,
+      permissions_enforcement: :permissions_enforcement,
+      allowed_auth_methods: :allowed_auth_methods,
       permissions: :permissions,
       invocable_by: :invocable_by,
       invocable_as: :invocable_as,
@@ -16,6 +18,8 @@ module WorkOS
     attr_accessor \
       :name,
       :description,
+      :permissions_enforcement,
+      :allowed_auth_methods,
       :permissions,
       :invocable_by,
       :invocable_as,
@@ -25,6 +29,8 @@ module WorkOS
       hash = self.class.normalize(json)
       @name = hash[:name]
       @description = hash[:description]
+      @permissions_enforcement = hash[:permissions_enforcement]
+      @allowed_auth_methods = hash[:allowed_auth_methods] || []
       @permissions = (hash[:permissions] || []).map { |item| item ? WorkOS::AgentBlueprintsCreateRequestPermission.new(item) : nil }
       @invocable_by = hash[:invocable_by] ? WorkOS::AgentBlueprintsCreateRequestInvocableBy.new(hash[:invocable_by]) : nil
       @invocable_as = hash[:invocable_as] ? WorkOS::AgentBlueprintsCreateRequestInvocableAs.new(hash[:invocable_as]) : nil

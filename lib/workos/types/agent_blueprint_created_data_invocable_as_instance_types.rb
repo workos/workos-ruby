@@ -7,7 +7,8 @@ module WorkOS
     class AgentBlueprintCreatedDataInvocableAsInstanceTypes
       DELEGATED = "delegated"
       AUTONOMOUS = "autonomous"
-      ALL = [DELEGATED, AUTONOMOUS].freeze
+      ANONYMOUS = "anonymous"
+      ALL = [DELEGATED, AUTONOMOUS, ANONYMOUS].freeze
     end
   end
 end
