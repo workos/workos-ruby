@@ -11,6 +11,17 @@ module WorkOS
 
     sig do
       params(
+        limit: T.nilable(Integer),
+        before: T.nilable(String),
+        after: T.nilable(String),
+        search: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::Types::ListStruct)
+    end
+    def list_keys(limit: nil, before: nil, after: nil, search: nil, request_options: {}); end
+
+    sig do
+      params(
         context: T::Hash[String, String],
         request_options: T::Hash[Symbol, T.untyped]
       ).returns(WorkOS::CreateDataKeyResponse)
@@ -27,12 +38,45 @@ module WorkOS
 
     sig do
       params(
+        key_context: T::Hash[String, String],
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::VaultKeyMetadataResponse)
+    end
+    def update_metadata(key_context:, request_options: {}); end
+
+    sig do
+      params(
         context: T::Hash[String, String],
         encrypted_keys: String,
         request_options: T::Hash[Symbol, T.untyped]
       ).returns(WorkOS::CreateDataKeyResponse)
     end
     def create_rekey(context:, encrypted_keys:, request_options: {}); end
+
+    sig do
+      params(
+        id: String,
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::VaultKey)
+    end
+    def get_key(id:, request_options: {}); end
+
+    sig do
+      params(
+        id: String,
+        rotation_period: Integer,
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::UpdateVaultKeyResponse)
+    end
+    def update_key(id:, rotation_period:, request_options: {}); end
+
+    sig do
+      params(
+        id: String,
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::DeleteVaultKeyResponse)
+    end
+    def delete_key(id:, request_options: {}); end
 
     sig do
       params(
