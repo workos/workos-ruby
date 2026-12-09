@@ -13,6 +13,50 @@ module WorkOS
       @client = client
     end
 
+    # List keys
+    # @param limit [Integer, nil] Upper limit on the number of keys to return.
+    # @param before [String, nil] Cursor for the previous page of results.
+    # @param after [String, nil] Cursor for the next page of results.
+    # @param search [String, nil] JSON array of key context filters. Each filter has a `key` of `context_key`, `context_value` or `search` (either one) and a `value` to match, case-insensitively and in part. Values can contain only letters, numbers, `/`, `_` and `-`. Filters with different keys must all match; filters with the same key match if any of them does.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [WorkOS::Types::ListStruct<WorkOS::VaultKeySummary>]
+    def list_keys(
+      limit: 10,
+      before: nil,
+      after: nil,
+      search: nil,
+      request_options: {}
+    )
+      params = {
+        "limit" => limit,
+        "before" => before,
+        "after" => after,
+        "search" => search
+      }.compact
+      response = @client.request(
+        method: :get,
+        path: "/vault/v1/keys",
+        auth: true,
+        params: params,
+        request_options: request_options
+      )
+      fetch_next = ->(cursor) {
+        list_keys(
+          limit: limit,
+          before: nil,
+          after: cursor,
+          search: search,
+          request_options: request_options
+        )
+      }
+      WorkOS::Types::ListStruct.from_response(
+        response,
+        model: WorkOS::VaultKeySummary,
+        filters: {limit: limit, before: before, search: search},
+        fetch_next: fetch_next
+      )
+    end
+
     # Create a data key
     # @param context [Hash{String => String}] Map of values used to determine the encryption key.
     # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
@@ -59,6 +103,29 @@ module WorkOS
       result
     end
 
+    # Get keys by context
+    # @param key_context [Hash{String => String}] The key context to look up, with at most 10 key-value pairs. Each pair is looked up on its own.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [WorkOS::VaultKeyMetadataResponse]
+    def update_metadata(
+      key_context:,
+      request_options: {}
+    )
+      body = {
+        "key_context" => key_context
+      }
+      response = @client.request(
+        method: :put,
+        path: "/vault/v1/keys/metadata",
+        auth: true,
+        body: body,
+        request_options: request_options
+      )
+      result = WorkOS::VaultKeyMetadataResponse.new(response.body)
+      result.last_response = WorkOS::Types::ApiResponse.new(http_status: response.code.to_i, http_headers: response.each_header.to_h, request_id: response["x-request-id"])
+      result
+    end
+
     # Re-encrypt a data key
     # @param context [Hash{String => String}] Map of values used to determine the new encryption key.
     # @param encrypted_keys [String] Base64-encoded encrypted data key blob to re-encrypt.
@@ -81,6 +148,69 @@ module WorkOS
         request_options: request_options
       )
       result = WorkOS::CreateDataKeyResponse.new(response.body)
+      result.last_response = WorkOS::Types::ApiResponse.new(http_status: response.code.to_i, http_headers: response.each_header.to_h, request_id: response["x-request-id"])
+      result
+    end
+
+    # Get a key
+    # @param id [String] Unique identifier of the key.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [WorkOS::VaultKey]
+    def get_key(
+      id:,
+      request_options: {}
+    )
+      response = @client.request(
+        method: :get,
+        path: "/vault/v1/keys/#{WorkOS::Util.encode_path(id)}",
+        auth: true,
+        request_options: request_options
+      )
+      result = WorkOS::VaultKey.new(response.body)
+      result.last_response = WorkOS::Types::ApiResponse.new(http_status: response.code.to_i, http_headers: response.each_header.to_h, request_id: response["x-request-id"])
+      result
+    end
+
+    # Update a key's rotation period
+    # @param id [String] Unique identifier of the key.
+    # @param rotation_period [Integer] Number of days between automatic rotations, from 90 to 2560.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [WorkOS::UpdateVaultKeyResponse]
+    def update_key(
+      id:,
+      rotation_period:,
+      request_options: {}
+    )
+      body = {
+        "rotation_period" => rotation_period
+      }
+      response = @client.request(
+        method: :put,
+        path: "/vault/v1/keys/#{WorkOS::Util.encode_path(id)}",
+        auth: true,
+        body: body,
+        request_options: request_options
+      )
+      result = WorkOS::UpdateVaultKeyResponse.new(response.body)
+      result.last_response = WorkOS::Types::ApiResponse.new(http_status: response.code.to_i, http_headers: response.each_header.to_h, request_id: response["x-request-id"])
+      result
+    end
+
+    # Delete a key
+    # @param id [String] Unique identifier of the key.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [WorkOS::DeleteVaultKeyResponse]
+    def delete_key(
+      id:,
+      request_options: {}
+    )
+      response = @client.request(
+        method: :delete,
+        path: "/vault/v1/keys/#{WorkOS::Util.encode_path(id)}",
+        auth: true,
+        request_options: request_options
+      )
+      result = WorkOS::DeleteVaultKeyResponse.new(response.body)
       result.last_response = WorkOS::Types::ApiResponse.new(http_status: response.code.to_i, http_headers: response.each_header.to_h, request_id: response["x-request-id"])
       result
     end
@@ -121,7 +251,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_kv(
           limit: limit,
-          before: before,
+          before: nil,
           after: cursor,
           order: order,
           search: search,

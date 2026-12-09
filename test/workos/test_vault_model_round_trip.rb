@@ -95,6 +95,19 @@ class VaultModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_delete_vault_key_response_round_trip
+    fixture = {
+      "scheduled_deletion" => "stub",
+      "success" => true
+    }
+    model = WorkOS::DeleteVaultKeyResponse.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["scheduled_deletion"], json[:scheduled_deletion]
+    assert_equal fixture["success"], json[:success]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_vault_object_round_trip
     fixture = {
       "id" => "stub",
@@ -185,6 +198,104 @@ class VaultModelRoundTripTest < Minitest::Test
     json = model.to_h
     assert_kind_of Hash, json
     assert_equal fixture["value"], json[:value]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_update_vault_key_request_round_trip
+    fixture = {
+      "rotation_period" => 1
+    }
+    model = WorkOS::UpdateVaultKeyRequest.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["rotation_period"], json[:rotation_period]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_update_vault_key_response_round_trip
+    fixture = {
+      "success" => true
+    }
+    model = WorkOS::UpdateVaultKeyResponse.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["success"], json[:success]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_vault_key_round_trip
+    fixture = {
+      "context" => {},
+      "created_at" => "stub",
+      "description" => nil,
+      "id" => "stub",
+      "key_rotation" => nil,
+      "provider" => "stub",
+      "ready" => true,
+      "rotations" => nil,
+      "scheduled_deletion" => nil,
+      "state" => "stub",
+      "type" => nil
+    }
+    model = WorkOS::VaultKey.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["created_at"], json[:created_at]
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["ready"], json[:ready]
+    assert_equal fixture["state"], json[:state]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_vault_key_metadata_request_round_trip
+    fixture = {
+      "key_context" => {}
+    }
+    model = WorkOS::VaultKeyMetadataRequest.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_vault_key_metadata_response_round_trip
+    fixture = {
+      "key" => {}
+    }
+    model = WorkOS::VaultKeyMetadataResponse.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+    assert_equal ["key"], model.additional_properties.keys
+    assert_kind_of WorkOS::VaultKey, model.additional_properties["key"]
+    refute json.key?(:additionalProperties), "Expected to_h to write the entries of additional_properties at the top level"
+    assert_equal json, WorkOS::VaultKeyMetadataResponse.new(json).to_h
+  end
+
+  def test_vault_key_rotation_round_trip
+    fixture = {
+      "enabled" => true,
+      "next_rotation" => nil,
+      "rotation_period" => nil
+    }
+    model = WorkOS::VaultKeyRotation.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["enabled"], json[:enabled]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_vault_key_summary_round_trip
+    fixture = {
+      "context" => {},
+      "created_at" => "stub",
+      "id" => "stub",
+      "provider" => "stub"
+    }
+    model = WorkOS::VaultKeySummary.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["created_at"], json[:created_at]
+    assert_equal fixture["id"], json[:id]
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 

@@ -11,6 +11,177 @@ module WorkOS
 
     sig do
       params(
+        organization_id: String,
+        ownership: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::DataIntegrationConfigurationListResponse)
+    end
+    def list_organization_data_integration_configurations(organization_id:, ownership: nil, request_options: {}); end
+
+    sig do
+      params(
+        organization_id: String,
+        slug: String,
+        enabled: T.nilable(T::Boolean),
+        scopes: T.nilable(T::Array[String]),
+        client_id: T.nilable(String),
+        client_secret: T.nilable(String),
+        config: T.nilable(T::Hash[String, String]),
+        ownership: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::DataIntegrationConfigurationResponse)
+    end
+    def update_organization_data_integration_configuration(organization_id:, slug:, enabled: nil, scopes: nil, client_id: nil, client_secret: nil, config: nil, ownership: nil, request_options: {}); end
+
+    sig do
+      params(
+        organization_id: String,
+        slug: String,
+        supports_multiple_connections: T.nilable(T::Boolean),
+        connected_account_id: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::ConnectedAccount)
+    end
+    def get_organization_connected_account(organization_id:, slug:, supports_multiple_connections: nil, connected_account_id: nil, request_options: {}); end
+
+    sig do
+      params(
+        organization_id: String,
+        slug: String,
+        user_id: String,
+        account_display_name: T.nilable(String),
+        account_identifier: T.nilable(String),
+        config: T.nilable(T::Hash[String, String]),
+        access_token: T.nilable(String),
+        refresh_token: T.nilable(String),
+        expires_at: T.nilable(String),
+        scopes: T.nilable(T::Array[String]),
+        state: T.nilable(String),
+        metadata: T.nilable(T::Hash[String, T.untyped]),
+        connection_intent: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::ConnectedAccount)
+    end
+    def create_organization_connected_account(organization_id:, slug:, user_id:, account_display_name: nil, account_identifier: nil, config: nil, access_token: nil, refresh_token: nil, expires_at: nil, scopes: nil, state: nil, metadata: nil, connection_intent: nil, request_options: {}); end
+
+    sig do
+      params(
+        organization_id: String,
+        slug: String,
+        user_id: String,
+        account_display_name: T.nilable(String),
+        account_identifier: T.nilable(String),
+        config: T.nilable(T::Hash[String, String]),
+        access_token: T.nilable(String),
+        refresh_token: T.nilable(String),
+        expires_at: T.nilable(String),
+        scopes: T.nilable(T::Array[String]),
+        state: T.nilable(String),
+        supports_multiple_connections: T.nilable(T::Boolean),
+        connected_account_id: T.nilable(String),
+        connection_intent: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::ConnectedAccount)
+    end
+    def update_organization_connected_account(organization_id:, slug:, user_id:, account_display_name: nil, account_identifier: nil, config: nil, access_token: nil, refresh_token: nil, expires_at: nil, scopes: nil, state: nil, supports_multiple_connections: nil, connected_account_id: nil, connection_intent: nil, request_options: {}); end
+
+    sig do
+      params(
+        organization_id: String,
+        slug: String,
+        supports_multiple_connections: T.nilable(T::Boolean),
+        connected_account_id: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(NilClass)
+    end
+    def delete_organization_connected_account(organization_id:, slug:, supports_multiple_connections: nil, connected_account_id: nil, request_options: {}); end
+
+    sig do
+      params(
+        organization_id: String,
+        supports_multiple_connections: T.nilable(T::Boolean),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::DataIntegrationsListResponse)
+    end
+    def list_organization_data_providers(organization_id:, supports_multiple_connections: nil, request_options: {}); end
+
+    sig do
+      params(
+        user_id: String,
+        slug: String,
+        organization_id: T.nilable(String),
+        supports_multiple_connections: T.nilable(T::Boolean),
+        connected_account_id: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::ConnectedAccount)
+    end
+    def get_user_connected_account(user_id:, slug:, organization_id: nil, supports_multiple_connections: nil, connected_account_id: nil, request_options: {}); end
+
+    sig do
+      params(
+        user_id: String,
+        slug: String,
+        account_display_name: T.nilable(String),
+        account_identifier: T.nilable(String),
+        config: T.nilable(T::Hash[String, String]),
+        access_token: T.nilable(String),
+        refresh_token: T.nilable(String),
+        expires_at: T.nilable(String),
+        scopes: T.nilable(T::Array[String]),
+        state: T.nilable(String),
+        metadata: T.nilable(T::Hash[String, T.untyped]),
+        connection_intent: T.nilable(String),
+        organization_id: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::ConnectedAccount)
+    end
+    def create_user_connected_account(user_id:, slug:, account_display_name: nil, account_identifier: nil, config: nil, access_token: nil, refresh_token: nil, expires_at: nil, scopes: nil, state: nil, metadata: nil, connection_intent: nil, organization_id: nil, request_options: {}); end
+
+    sig do
+      params(
+        user_id: String,
+        slug: String,
+        account_display_name: T.nilable(String),
+        account_identifier: T.nilable(String),
+        config: T.nilable(T::Hash[String, String]),
+        access_token: T.nilable(String),
+        refresh_token: T.nilable(String),
+        expires_at: T.nilable(String),
+        scopes: T.nilable(T::Array[String]),
+        state: T.nilable(String),
+        organization_id: T.nilable(String),
+        supports_multiple_connections: T.nilable(T::Boolean),
+        connected_account_id: T.nilable(String),
+        connection_intent: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::ConnectedAccount)
+    end
+    def update_user_connected_account(user_id:, slug:, account_display_name: nil, account_identifier: nil, config: nil, access_token: nil, refresh_token: nil, expires_at: nil, scopes: nil, state: nil, organization_id: nil, supports_multiple_connections: nil, connected_account_id: nil, connection_intent: nil, request_options: {}); end
+
+    sig do
+      params(
+        user_id: String,
+        slug: String,
+        organization_id: T.nilable(String),
+        supports_multiple_connections: T.nilable(T::Boolean),
+        connected_account_id: T.nilable(String),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(NilClass)
+    end
+    def delete_user_connected_account(user_id:, slug:, organization_id: nil, supports_multiple_connections: nil, connected_account_id: nil, request_options: {}); end
+
+    sig do
+      params(
+        user_id: String,
+        organization_id: T.nilable(String),
+        supports_multiple_connections: T.nilable(T::Boolean),
+        request_options: T::Hash[Symbol, T.untyped]
+      ).returns(WorkOS::DataIntegrationsListResponse)
+    end
+    def list_user_data_providers(user_id:, organization_id: nil, supports_multiple_connections: nil, request_options: {}); end
+
+    sig do
+      params(
         before: T.nilable(String),
         after: T.nilable(String),
         limit: T.nilable(Integer),
@@ -217,153 +388,6 @@ module WorkOS
       ).returns(WorkOS::DataIntegrationAccessTokenResponse)
     end
     def get_access_token(provider:, user_id:, organization_id: nil, connected_account_id: nil, connection_owner: nil, supports_multiple_connections: nil, request_options: {}); end
-
-    sig do
-      params(
-        organization_id: String,
-        slug: String,
-        supports_multiple_connections: T.nilable(T::Boolean),
-        connected_account_id: T.nilable(String),
-        request_options: T::Hash[Symbol, T.untyped]
-      ).returns(WorkOS::ConnectedAccount)
-    end
-    def get_organization_connected_account(organization_id:, slug:, supports_multiple_connections: nil, connected_account_id: nil, request_options: {}); end
-
-    sig do
-      params(
-        organization_id: String,
-        slug: String,
-        user_id: String,
-        account_display_name: T.nilable(String),
-        account_identifier: T.nilable(String),
-        config: T.nilable(T::Hash[String, String]),
-        access_token: T.nilable(String),
-        refresh_token: T.nilable(String),
-        expires_at: T.nilable(String),
-        scopes: T.nilable(T::Array[String]),
-        state: T.nilable(String),
-        metadata: T.nilable(T::Hash[String, T.untyped]),
-        connection_intent: T.nilable(String),
-        request_options: T::Hash[Symbol, T.untyped]
-      ).returns(WorkOS::ConnectedAccount)
-    end
-    def create_organization_connected_account(organization_id:, slug:, user_id:, account_display_name: nil, account_identifier: nil, config: nil, access_token: nil, refresh_token: nil, expires_at: nil, scopes: nil, state: nil, metadata: nil, connection_intent: nil, request_options: {}); end
-
-    sig do
-      params(
-        organization_id: String,
-        slug: String,
-        user_id: String,
-        account_display_name: T.nilable(String),
-        account_identifier: T.nilable(String),
-        config: T.nilable(T::Hash[String, String]),
-        access_token: T.nilable(String),
-        refresh_token: T.nilable(String),
-        expires_at: T.nilable(String),
-        scopes: T.nilable(T::Array[String]),
-        state: T.nilable(String),
-        supports_multiple_connections: T.nilable(T::Boolean),
-        connected_account_id: T.nilable(String),
-        connection_intent: T.nilable(String),
-        request_options: T::Hash[Symbol, T.untyped]
-      ).returns(WorkOS::ConnectedAccount)
-    end
-    def update_organization_connected_account(organization_id:, slug:, user_id:, account_display_name: nil, account_identifier: nil, config: nil, access_token: nil, refresh_token: nil, expires_at: nil, scopes: nil, state: nil, supports_multiple_connections: nil, connected_account_id: nil, connection_intent: nil, request_options: {}); end
-
-    sig do
-      params(
-        organization_id: String,
-        slug: String,
-        supports_multiple_connections: T.nilable(T::Boolean),
-        connected_account_id: T.nilable(String),
-        request_options: T::Hash[Symbol, T.untyped]
-      ).returns(NilClass)
-    end
-    def delete_organization_connected_account(organization_id:, slug:, supports_multiple_connections: nil, connected_account_id: nil, request_options: {}); end
-
-    sig do
-      params(
-        organization_id: String,
-        supports_multiple_connections: T.nilable(T::Boolean),
-        request_options: T::Hash[Symbol, T.untyped]
-      ).returns(WorkOS::DataIntegrationsListResponse)
-    end
-    def list_organization_data_providers(organization_id:, supports_multiple_connections: nil, request_options: {}); end
-
-    sig do
-      params(
-        user_id: String,
-        slug: String,
-        organization_id: T.nilable(String),
-        supports_multiple_connections: T.nilable(T::Boolean),
-        connected_account_id: T.nilable(String),
-        request_options: T::Hash[Symbol, T.untyped]
-      ).returns(WorkOS::ConnectedAccount)
-    end
-    def get_user_connected_account(user_id:, slug:, organization_id: nil, supports_multiple_connections: nil, connected_account_id: nil, request_options: {}); end
-
-    sig do
-      params(
-        user_id: String,
-        slug: String,
-        account_display_name: T.nilable(String),
-        account_identifier: T.nilable(String),
-        config: T.nilable(T::Hash[String, String]),
-        access_token: T.nilable(String),
-        refresh_token: T.nilable(String),
-        expires_at: T.nilable(String),
-        scopes: T.nilable(T::Array[String]),
-        state: T.nilable(String),
-        metadata: T.nilable(T::Hash[String, T.untyped]),
-        connection_intent: T.nilable(String),
-        organization_id: T.nilable(String),
-        request_options: T::Hash[Symbol, T.untyped]
-      ).returns(WorkOS::ConnectedAccount)
-    end
-    def create_user_connected_account(user_id:, slug:, account_display_name: nil, account_identifier: nil, config: nil, access_token: nil, refresh_token: nil, expires_at: nil, scopes: nil, state: nil, metadata: nil, connection_intent: nil, organization_id: nil, request_options: {}); end
-
-    sig do
-      params(
-        user_id: String,
-        slug: String,
-        account_display_name: T.nilable(String),
-        account_identifier: T.nilable(String),
-        config: T.nilable(T::Hash[String, String]),
-        access_token: T.nilable(String),
-        refresh_token: T.nilable(String),
-        expires_at: T.nilable(String),
-        scopes: T.nilable(T::Array[String]),
-        state: T.nilable(String),
-        organization_id: T.nilable(String),
-        supports_multiple_connections: T.nilable(T::Boolean),
-        connected_account_id: T.nilable(String),
-        connection_intent: T.nilable(String),
-        request_options: T::Hash[Symbol, T.untyped]
-      ).returns(WorkOS::ConnectedAccount)
-    end
-    def update_user_connected_account(user_id:, slug:, account_display_name: nil, account_identifier: nil, config: nil, access_token: nil, refresh_token: nil, expires_at: nil, scopes: nil, state: nil, organization_id: nil, supports_multiple_connections: nil, connected_account_id: nil, connection_intent: nil, request_options: {}); end
-
-    sig do
-      params(
-        user_id: String,
-        slug: String,
-        organization_id: T.nilable(String),
-        supports_multiple_connections: T.nilable(T::Boolean),
-        connected_account_id: T.nilable(String),
-        request_options: T::Hash[Symbol, T.untyped]
-      ).returns(NilClass)
-    end
-    def delete_user_connected_account(user_id:, slug:, organization_id: nil, supports_multiple_connections: nil, connected_account_id: nil, request_options: {}); end
-
-    sig do
-      params(
-        user_id: String,
-        organization_id: T.nilable(String),
-        supports_multiple_connections: T.nilable(T::Boolean),
-        request_options: T::Hash[Symbol, T.untyped]
-      ).returns(WorkOS::DataIntegrationsListResponse)
-    end
-    def list_user_data_providers(user_id:, organization_id: nil, supports_multiple_connections: nil, request_options: {}); end
 
   end
 end

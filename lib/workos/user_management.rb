@@ -734,7 +734,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_authkit_oauth_resources(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -821,7 +821,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_cors_origins(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -1004,7 +1004,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_users(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -1375,7 +1375,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_sessions(
           id: id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -1425,7 +1425,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_invitations(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -1619,6 +1619,90 @@ module WorkOS
       result
     end
 
+    # List logout URIs
+    # @param before [String, nil] An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`.
+    # @param after [String, nil] An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`.
+    # @param limit [Integer, nil] Upper limit on the number of objects to return, between `1` and `100`.
+    # @param order [WorkOS::Types::PaginationOrder, nil] Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records).
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [WorkOS::Types::ListStruct<WorkOS::LogoutUri>]
+    def list_logout_uris(
+      before: nil,
+      after: nil,
+      limit: 10,
+      order: "desc",
+      request_options: {}
+    )
+      params = {
+        "before" => before,
+        "after" => after,
+        "limit" => limit,
+        "order" => order
+      }.compact
+      response = @client.request(
+        method: :get,
+        path: "/user_management/logout_uris",
+        auth: true,
+        params: params,
+        request_options: request_options
+      )
+      fetch_next = ->(cursor) {
+        list_logout_uris(
+          before: nil,
+          after: cursor,
+          limit: limit,
+          order: order,
+          request_options: request_options
+        )
+      }
+      WorkOS::Types::ListStruct.from_response(
+        response,
+        model: WorkOS::LogoutUri,
+        filters: {before: before, limit: limit, order: order},
+        fetch_next: fetch_next
+      )
+    end
+
+    # Create a logout URI
+    # @param uri [String] The logout URI to create.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [WorkOS::LogoutUri]
+    def create_logout_uris(
+      uri:,
+      request_options: {}
+    )
+      body = {
+        "uri" => uri
+      }
+      response = @client.request(
+        method: :post,
+        path: "/user_management/logout_uris",
+        auth: true,
+        body: body,
+        request_options: request_options
+      )
+      result = WorkOS::LogoutUri.new(response.body)
+      result.last_response = WorkOS::Types::ApiResponse.new(http_status: response.code.to_i, http_headers: response.each_header.to_h, request_id: response["x-request-id"])
+      result
+    end
+
+    # Delete a logout URI
+    # @param id [String] The ID of the logout URI to delete.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [void]
+    def delete_logout_uris(
+      id:,
+      request_options: {}
+    )
+      @client.request(
+        method: :delete,
+        path: "/user_management/logout_uris/#{WorkOS::Util.encode_path(id)}",
+        auth: true,
+        request_options: request_options
+      )
+      nil
+    end
+
     # Create a Magic Auth code
     # @param email [String] The email address to send the magic code to.
     # @param invitation_token [String, nil] The invitation token to associate with this magic code.
@@ -1708,7 +1792,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_redirect_uris(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -1737,6 +1821,50 @@ module WorkOS
       response = @client.request(
         method: :post,
         path: "/user_management/redirect_uris",
+        auth: true,
+        body: body,
+        request_options: request_options
+      )
+      result = WorkOS::RedirectUri.new(response.body)
+      result.last_response = WorkOS::Types::ApiResponse.new(http_status: response.code.to_i, http_headers: response.each_header.to_h, request_id: response["x-request-id"])
+      result
+    end
+
+    # Get a redirect URI
+    # @param id [String] The ID of the redirect URI.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [WorkOS::RedirectUri]
+    def get_redirect_uris(
+      id:,
+      request_options: {}
+    )
+      response = @client.request(
+        method: :get,
+        path: "/user_management/redirect_uris/#{WorkOS::Util.encode_path(id)}",
+        auth: true,
+        request_options: request_options
+      )
+      result = WorkOS::RedirectUri.new(response.body)
+      result.last_response = WorkOS::Types::ApiResponse.new(http_status: response.code.to_i, http_headers: response.each_header.to_h, request_id: response["x-request-id"])
+      result
+    end
+
+    # Update a redirect URI
+    # @param id [String] The ID of the redirect URI to update.
+    # @param default [Boolean, nil] Whether this is the application's default redirect URI. Setting it to `true` replaces the previous default.
+    # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
+    # @return [WorkOS::RedirectUri]
+    def update_redirect_uris(
+      id:,
+      default: nil,
+      request_options: {}
+    )
+      body = {
+        "default" => default
+      }.compact
+      response = @client.request(
+        method: :patch,
+        path: "/user_management/redirect_uris/#{WorkOS::Util.encode_path(id)}",
         auth: true,
         body: body,
         request_options: request_options
@@ -1795,7 +1923,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_user_authorized_applications(
           user_id: user_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -1954,7 +2082,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_waitlist_entries(
           id: id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -2037,7 +2165,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_user_api_keys(
           user_id: user_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,

@@ -27,6 +27,24 @@ module WorkOS
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def issuer=(value); end
 
+    sig { returns(T.nilable(String)) }
+    def unverified_email; end
+
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
+    def unverified_email=(value); end
+
+    sig { returns(T.nilable(String)) }
+    def unverified_email_domain; end
+
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
+    def unverified_email_domain=(value); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def signature_verified; end
+
+    sig { params(value: T.nilable(T::Boolean)).returns(T.nilable(T::Boolean)) }
+    def signature_verified=(value); end
+
     sig { returns(WorkOS::ApplicationTokenExchangeFailedDataError) }
     def error; end
 

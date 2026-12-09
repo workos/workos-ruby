@@ -84,7 +84,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_group_role_assignments(
           group_id: group_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -340,7 +340,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_resources_for_membership(
           organization_membership_id: organization_membership_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -392,7 +392,7 @@ module WorkOS
         list_effective_permissions(
           organization_membership_id: organization_membership_id,
           resource_id: resource_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -445,7 +445,7 @@ module WorkOS
           organization_membership_id: organization_membership_id,
           resource_type_slug: resource_type_slug,
           external_id: external_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -501,7 +501,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_role_assignments(
           organization_membership_id: organization_membership_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -975,7 +975,7 @@ module WorkOS
           organization_id: organization_id,
           resource_type_slug: resource_type_slug,
           external_id: external_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -1033,7 +1033,7 @@ module WorkOS
           organization_id: organization_id,
           resource_type_slug: resource_type_slug,
           external_id: external_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -1100,7 +1100,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_resources(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -1288,7 +1288,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_memberships_for_resource(
           resource_id: resource_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -1340,7 +1340,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_role_assignments_for_resource(
           resource_id: resource_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,
@@ -1529,7 +1529,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_permissions(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,

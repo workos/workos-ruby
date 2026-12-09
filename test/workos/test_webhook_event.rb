@@ -51,6 +51,14 @@ class WebhookEventTest < Minitest::Test
     "value" => true
   }.freeze
 
+  VAULT_DATA = {
+    "actor_id" => "user_01EHZNVPK3SFK441A1RGBFSHRT",
+    "actor_source" => "api",
+    "actor_name" => "Jane Doe",
+    "kv_name" => "api-token",
+    "key_id" => "key_01EHZNVPK3SFK441A1RGBFSHRT"
+  }.freeze
+
   # event name => [expected data model, sample data]
   FEATURE_FLAG_EVENTS = {
     "feature_flags.flag.created" => ["WorkOS::FeatureFlagsFlagCreatedData", FLAG_DATA],
@@ -117,6 +125,81 @@ class WebhookEventTest < Minitest::Test
 
     assert_equal "advanced-analytics", flag.slug
     assert_equal "jane@example.com", flag.owner.email
+  end
+
+  # The generated event classes, by name in lower case: each model that has
+  # an `event` and a `data` field. Each class says which model its `data` is,
+  # so the tests take the expected model from the class and not from the map.
+  # `EventSchema` is the base that the events share.
+  GENERATED_EVENT_CLASSES = WorkOS.constants.sort.filter_map { |name|
+    klass = WorkOS.const_get(name)
+    next unless klass.is_a?(Class) && klass < WorkOS::Types::BaseModel
+    next unless klass.const_defined?(:HASH_ATTRS) && klass::HASH_ATTRS.key?(:event) && klass::HASH_ATTRS.key?(:data)
+    next if name == :EventSchema
+    [name.to_s.downcase, klass]
+  }.to_h.freeze
+
+  # The generated class of an event has the name of the event in camel case:
+  # "agent.identity.merged" is `AgentIdentityMerged`.
+  def generated_event_class(event_name)
+    GENERATED_EVENT_CLASSES[event_name.delete("._").downcase]
+  end
+
+  # A wrong model name in the map does not raise: the event falls back to a
+  # Hash. So each entry of the map has a test. The expected model is the one
+  # that the generated class of the event gives to its `data`.
+  WorkOS::WebhookEvent::EVENT_DATA_MODELS.each do |event_name, model_name|
+    define_method("test_#{event_name.tr(".", "_")}_maps_to_the_model_of_its_event_class") do
+      event_class = generated_event_class(event_name)
+      refute_nil event_class, "the SDK has no generated class for the event #{event_name}"
+
+      expected = event_class.new({"data" => {"id" => "thing_01"}}).data.class
+      refute_equal Hash, expected, "the generated class of #{event_name} has no model for its data"
+
+      assert_same expected, Object.const_get(model_name)
+      assert_instance_of expected, construct(event_name, {"id" => "thing_01"}).data
+    end
+  end
+
+  def test_the_map_is_the_generated_map
+    assert_same WorkOS::WebhookEventDataModels::BY_EVENT, WorkOS::WebhookEvent::EVENT_DATA_MODELS
+  end
+
+  def test_each_generated_event_class_has_an_entry
+    mapped = WorkOS::WebhookEvent::EVENT_DATA_MODELS.keys.map { |event_name| event_name.delete("._").downcase }
+
+    assert_empty GENERATED_EVENT_CLASSES.keys - mapped
+  end
+
+  def test_vault_event_data_exposes_its_fields
+    data = construct("vault.data.created", VAULT_DATA).data
+
+    assert_instance_of WorkOS::VaultDataCreatedData, data
+    VAULT_DATA.each { |key, value| assert_equal value, data.public_send(key) }
+  end
+
+  def test_waitlist_user_event_data_is_the_waitlist_user
+    user = construct("waitlist_user.created", {"id" => "waitlist_user_01", "email" => "jane@example.com"}).data
+
+    assert_instance_of WorkOS::WaitlistUser, user
+    assert_equal "waitlist_user_01", user.id
+    assert_equal "jane@example.com", user.email
+  end
+
+  def test_user_event_data_is_the_user
+    user = construct("user.created", {"id" => "user_01", "email" => "jane@example.com"}).data
+
+    assert_instance_of WorkOS::User, user
+    assert_equal "user_01", user.id
+    assert_equal "jane@example.com", user.email
+  end
+
+  def test_directory_user_event_data_is_the_directory_user
+    user = construct("dsync.user.created", {"id" => "directory_user_01", "directory_id" => "directory_01"}).data
+
+    assert_instance_of WorkOS::DirectoryUser, user
+    assert_equal "directory_user_01", user.id
+    assert_equal "directory_01", user.directory_id
   end
 
   def test_unknown_event_data_stays_a_hash

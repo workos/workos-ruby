@@ -8,6 +8,9 @@ module WorkOS
       grant_type: :grant_type,
       client_id: :client_id,
       issuer: :issuer,
+      unverified_email: :unverified_email,
+      unverified_email_domain: :unverified_email_domain,
+      signature_verified: :signature_verified,
       error: :error
     }.freeze
 
@@ -15,6 +18,9 @@ module WorkOS
       :grant_type,
       :client_id,
       :issuer,
+      :unverified_email,
+      :unverified_email_domain,
+      :signature_verified,
       :error
 
     def initialize(json)
@@ -22,6 +28,9 @@ module WorkOS
       @grant_type = hash[:grant_type]
       @client_id = hash[:client_id]
       @issuer = hash[:issuer]
+      @unverified_email = hash[:unverified_email]
+      @unverified_email_domain = hash[:unverified_email_domain]
+      @signature_verified = hash[:signature_verified]
       @error = hash[:error] ? WorkOS::ApplicationTokenExchangeFailedDataError.new(hash[:error]) : nil
     end
   end

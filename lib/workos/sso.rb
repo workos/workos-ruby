@@ -79,7 +79,7 @@ module WorkOS
       )
       fetch_next = ->(cursor) {
         list_connections(
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,

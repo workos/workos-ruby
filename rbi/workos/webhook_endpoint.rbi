@@ -27,10 +27,10 @@ module WorkOS
     sig { params(value: String).returns(String) }
     def endpoint_url=(value); end
 
-    sig { returns(String) }
+    sig { returns(T.nilable(String)) }
     def secret; end
 
-    sig { params(value: String).returns(String) }
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def secret=(value); end
 
     sig { returns(String) }

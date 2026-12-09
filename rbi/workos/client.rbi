@@ -24,9 +24,6 @@ module WorkOS
     sig { returns(WorkOS::SSO) }
     def sso; end
 
-    sig { returns(WorkOS::Pipes) }
-    def pipes; end
-
     sig { returns(WorkOS::DirectorySync) }
     def directory_sync; end
 
@@ -45,11 +42,11 @@ module WorkOS
     sig { returns(WorkOS::AuditLogs) }
     def audit_logs; end
 
+    sig { returns(WorkOS::Pipes) }
+    def pipes; end
+
     sig { returns(WorkOS::ApiKeys) }
     def api_keys; end
-
-    sig { returns(WorkOS::PipesProvider) }
-    def pipes_provider; end
 
     sig { returns(WorkOS::Groups) }
     def groups; end
@@ -62,6 +59,9 @@ module WorkOS
 
     sig { returns(WorkOS::AdminPortal) }
     def admin_portal; end
+
+    sig { returns(WorkOS::ProtectedResources) }
+    def protected_resources; end
 
     sig { returns(WorkOS::Radar) }
     def radar; end

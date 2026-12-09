@@ -42,7 +42,7 @@ module WorkOS
       fetch_next = ->(cursor) {
         list_organization_api_keys(
           organization_id: organization_id,
-          before: before,
+          before: nil,
           after: cursor,
           limit: limit,
           order: order,

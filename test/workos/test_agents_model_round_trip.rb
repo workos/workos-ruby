@@ -58,14 +58,18 @@ class AgentsModelRoundTripTest < Minitest::Test
     fixture = {
       "id" => "stub",
       "status" => "stub",
-      "user_code" => "stub",
-      "organizations" => []
+      "user_code" => nil,
+      "organizations" => [],
+      "agent_client" => {},
+      "resource" => nil,
+      "organization" => nil,
+      "agent_profiles" => []
     }
     model = WorkOS::ClaimViewResponse.new(fixture.to_json)
     json = model.to_h
     assert_kind_of Hash, json
     assert_equal fixture["id"], json[:id]
-    assert_equal fixture["user_code"], json[:user_code]
+    assert_nil json[:user_code]
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
@@ -75,6 +79,8 @@ class AgentsModelRoundTripTest < Minitest::Test
       "id" => "stub",
       "name" => "stub",
       "description" => nil,
+      "permissions_enforcement" => "stub",
+      "allowed_auth_methods" => [],
       "permissions" => [],
       "scoped_permissions" => [],
       "invocable_by" => {},
@@ -145,6 +151,7 @@ class AgentsModelRoundTripTest < Minitest::Test
       "valid" => true,
       "agent_instance_id" => "stub",
       "agent_instance_session_id" => "stub",
+      "application_grant_id" => nil,
       "organization_id" => "stub",
       "permissions" => [],
       "intent" => nil,
@@ -247,6 +254,45 @@ class AgentsModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_claim_view_response_agent_client_round_trip
+    fixture = {
+      "id" => "stub",
+      "name" => "stub"
+    }
+    model = WorkOS::ClaimViewResponseAgentClient.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["name"], json[:name]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_claim_view_response_resource_round_trip
+    fixture = {
+      "uri" => "stub"
+    }
+    model = WorkOS::ClaimViewResponseResource.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["uri"], json[:uri]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_claim_view_response_agent_profile_round_trip
+    fixture = {
+      "id" => "stub",
+      "name" => "stub",
+      "permissions_enforcement" => "stub",
+      "permissions" => []
+    }
+    model = WorkOS::ClaimViewResponseAgentProfile.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["id"], json[:id]
+    assert_equal fixture["name"], json[:name]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_agent_registration_agent_identity_round_trip
     fixture = {
       "id" => "stub",
@@ -286,6 +332,8 @@ class AgentsModelRoundTripTest < Minitest::Test
     fixture = {
       "name" => "stub",
       "description" => "stub",
+      "permissions_enforcement" => "stub",
+      "allowed_auth_methods" => [],
       "permissions" => [],
       "invocable_by" => {},
       "invocable_as" => {},
@@ -350,6 +398,9 @@ class AgentsModelRoundTripTest < Minitest::Test
     fixture = {
       "name" => "stub",
       "description" => nil,
+      "permissions_enforcement" => "stub",
+      "allowed_auth_methods" => [],
+      "revoke_existing_grants" => true,
       "permissions" => [],
       "invocable_by" => {},
       "invocable_as" => {},
