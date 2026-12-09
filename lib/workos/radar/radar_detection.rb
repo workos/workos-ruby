@@ -49,7 +49,7 @@ module WorkOS
       @control = hash[:control]
       @verdict = hash[:verdict]
       @challenge_type = hash[:challenge_type]
-      @evidence = hash[:evidence] ? WorkOS::RadarDetectionEvidence.new(hash[:evidence]) : nil
+      @evidence = hash[:evidence] ? (case self.class.normalize(hash[:evidence])[:control] when "bot_detection" then WorkOS::BotDetection.new(hash[:evidence]) when "brute_force_attack" then WorkOS::BruteForceAttack.new(hash[:evidence]) when "domain_protections" then WorkOS::DomainProtections.new(hash[:evidence]) when "impossible_travel" then WorkOS::ImpossibleTravel.new(hash[:evidence]) when "repeat_sign_up" then WorkOS::RepeatSignUp.new(hash[:evidence]) when "stale_account" then WorkOS::StaleAccount.new(hash[:evidence]) when "unrecognized_device" then WorkOS::UnrecognizedDevice.new(hash[:evidence]) when "restriction" then WorkOS::RadarDetectionEvidenceRestriction.new(hash[:evidence]) else hash[:evidence] end) : nil
       @ip_address = hash[:ip_address]
       @location = hash[:location] ? WorkOS::RadarDetectionLocation.new(hash[:location]) : nil
       @user_agent = hash[:user_agent]

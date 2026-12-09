@@ -22,7 +22,7 @@ module WorkOS
       @summary = hash[:summary]
       @allowed_by = hash[:allowed_by] ? WorkOS::RadarDetectionAllowedBy.new(hash[:allowed_by]) : nil
       @control = hash[:control]
-      @details = hash[:details] ? WorkOS::RadarDetectionRestrictionDetails.new(hash[:details]) : nil
+      @details = hash[:details] ? (case self.class.normalize(hash[:details])[:type] when "list" then WorkOS::RadarDetectionRestrictionDetailsList.new(hash[:details]) when "blocked_tld" then WorkOS::BlockedTld.new(hash[:details]) when "sign_up" then WorkOS::SignUp.new(hash[:details]) when "sms_sign_in" then WorkOS::SmsSignIn.new(hash[:details]) else hash[:details] end) : nil
     end
   end
 end

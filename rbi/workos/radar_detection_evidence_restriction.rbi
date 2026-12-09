@@ -27,10 +27,10 @@ module WorkOS
     sig { params(value: String).returns(String) }
     def control=(value); end
 
-    sig { returns(WorkOS::RadarDetectionRestrictionDetails) }
+    sig { returns(T.any(WorkOS::RadarDetectionRestrictionDetailsList, WorkOS::BlockedTld, WorkOS::SignUp, WorkOS::SmsSignIn)) }
     def details; end
 
-    sig { params(value: WorkOS::RadarDetectionRestrictionDetails).returns(WorkOS::RadarDetectionRestrictionDetails) }
+    sig { params(value: T.any(WorkOS::RadarDetectionRestrictionDetailsList, WorkOS::BlockedTld, WorkOS::SignUp, WorkOS::SmsSignIn)).returns(T.any(WorkOS::RadarDetectionRestrictionDetailsList, WorkOS::BlockedTld, WorkOS::SignUp, WorkOS::SmsSignIn)) }
     def details=(value); end
 
     sig { returns(T::Hash[Symbol, T.untyped]) }

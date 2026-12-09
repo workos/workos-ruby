@@ -33,18 +33,6 @@ class RadarModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
-  def test_radar_detection_evidence_round_trip
-    fixture = {
-      "summary" => "stub",
-      "allowed_by" => {}
-    }
-    model = WorkOS::RadarDetectionEvidence.new(fixture.to_json)
-    json = model.to_h
-    assert_kind_of Hash, json
-    assert_equal fixture["summary"], json[:summary]
-    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
-  end
-
   def test_radar_detection_round_trip
     fixture = {
       "object" => "radar_detection",
@@ -53,7 +41,7 @@ class RadarModelRoundTripTest < Minitest::Test
       "control" => "stub",
       "verdict" => "stub",
       "challenge_type" => nil,
-      "evidence" => nil,
+      "evidence" => {"control" => "bot_detection"},
       "ip_address" => "stub",
       "location" => {},
       "user_agent" => "stub",
@@ -75,6 +63,9 @@ class RadarModelRoundTripTest < Minitest::Test
     assert_nil json[:user_id]
     assert_equal fixture["created_at"], json[:created_at]
     assert_equal fixture["updated_at"], json[:updated_at]
+    assert_kind_of WorkOS::BotDetection, model.evidence
+    assert_kind_of WorkOS::BotDetection, WorkOS::RadarDetection.new(fixture).evidence
+    assert_equal fixture["evidence"], json[:evidence].slice(:control).transform_keys(&:to_s)
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 

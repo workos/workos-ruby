@@ -5,21 +5,21 @@
 # typed: strong
 
 module WorkOS
-  class RadarDetectionEvidence
+  class DeprecatedEventsErrorBody
     sig { params(json: T.any(String, T::Hash[Symbol, T.untyped])).void }
     def initialize(json); end
 
     sig { returns(String) }
-    def summary; end
+    def code; end
 
     sig { params(value: String).returns(String) }
-    def summary=(value); end
+    def code=(value); end
 
-    sig { returns(T.nilable(WorkOS::RadarDetectionAllowedBy)) }
-    def allowed_by; end
+    sig { returns(String) }
+    def message; end
 
-    sig { params(value: T.nilable(WorkOS::RadarDetectionAllowedBy)).returns(T.nilable(WorkOS::RadarDetectionAllowedBy)) }
-    def allowed_by=(value); end
+    sig { params(value: String).returns(String) }
+    def message=(value); end
 
     sig { returns(T::Hash[Symbol, T.untyped]) }
     def to_h; end

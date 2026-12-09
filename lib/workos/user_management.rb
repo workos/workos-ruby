@@ -32,7 +32,7 @@ module WorkOS
     end
 
     # Get JWKS
-    # @param client_id [String] Identifies the application making the request to the WorkOS server. You can obtain your client ID from the [API Keys](https://dashboard.workos.com/api-keys) page in the dashboard.
+    # @param client_id [String] Identifies the application making the request to the WorkOS server. You can find your client ID on the [Applications](https://dashboard.workos.com/applications) page in the dashboard.
     # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
     # @return [WorkOS::JwksResponse]
     def get_jwks(
