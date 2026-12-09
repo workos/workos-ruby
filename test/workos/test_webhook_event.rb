@@ -127,34 +127,66 @@ class WebhookEventTest < Minitest::Test
     assert_equal "jane@example.com", flag.owner.email
   end
 
-  # The models that the next generated update adds (workos-ruby#597). Until
-  # that update is on main, the events of these models keep a Hash.
-  MODELS_OF_THE_NEXT_UPDATE = %w[
-    AgentIdentityDeletedData
-    AgentIdentityMergedData
-    ApplicationClientAccessDeniedData
-    ApplicationGrantCreatedData
-    ApplicationGrantDownscopedData
-    ApplicationGrantRevokedData
-    ProtectedResource
+  # The generated event classes, by name in lower case: each model that has
+  # an `event` and a `data` field. Each class says which model its `data` is,
+  # so this is the list that EVENT_DATA_MODELS must agree with. The map is not
+  # the source of the list. `EventSchema` is the base that the events share.
+  GENERATED_EVENT_CLASSES = WorkOS.constants.sort.filter_map { |name|
+    klass = WorkOS.const_get(name)
+    next unless klass.is_a?(Class) && klass < WorkOS::Types::BaseModel
+    next unless klass.const_defined?(:HASH_ATTRS) && klass::HASH_ATTRS.key?(:event) && klass::HASH_ATTRS.key?(:data)
+    next if name == :EventSchema
+    [name.to_s.downcase, klass]
+  }.to_h.freeze
+
+  # The events that the next generated update adds (workos-ruby#597). Until
+  # that update is on main, the SDK has no class for them, and they keep a
+  # Hash.
+  EVENTS_OF_THE_NEXT_UPDATE = %w[
+    agent.identity.deleted
+    agent.identity.merged
+    application.client_access_denied
+    application.grant.created
+    application.grant.downscoped
+    application.grant.revoked
+    protected_resource.created
+    protected_resource.deleted
+    protected_resource.updated
   ].freeze
 
+  # The generated class of an event has the name of the event in camel case:
+  # "agent.identity.merged" is `AgentIdentityMerged`.
+  def generated_event_class(event_name)
+    GENERATED_EVENT_CLASSES[event_name.delete("._").downcase]
+  end
+
   # A wrong model name in the map does not raise: the event falls back to a
-  # Hash. So each entry has a test that its name is a model of the SDK.
+  # Hash. So each entry with a model has a test. The expected model is the one
+  # that the generated class of the event gives to its `data`.
   WorkOS::WebhookEvent::EVENT_DATA_MODELS.each do |event_name, model_name|
     next if model_name.nil?
 
-    define_method("test_#{event_name.tr(".", "_")}_maps_to_a_model") do
-      short_name = model_name.split("::").last
-      if MODELS_OF_THE_NEXT_UPDATE.include?(short_name) && !Object.const_defined?(model_name)
-        skip "#{model_name} comes with the next generated update"
+    define_method("test_#{event_name.tr(".", "_")}_maps_to_the_model_of_its_event_class") do
+      event_class = generated_event_class(event_name)
+      if event_class.nil? && EVENTS_OF_THE_NEXT_UPDATE.include?(event_name)
+        skip "#{event_name} comes with the next generated update"
       end
+      refute_nil event_class, "the SDK has no generated class for the event #{event_name}"
 
-      event = construct(event_name, {"id" => "thing_01"})
+      expected = event_class.new({"data" => {"id" => "thing_01"}}).data.class
+      refute_equal Hash, expected, "the generated class of #{event_name} has no model for its data"
 
-      assert_equal event_name, event.event
-      assert_instance_of Object.const_get(model_name), event.data
+      assert_same expected, Object.const_get(model_name)
+      assert_instance_of expected, construct(event_name, {"id" => "thing_01"}).data
     end
+  end
+
+  # A generated update that adds an event fails this test until the map has
+  # the event. Without the entry, the event gets a Hash and no error.
+  def test_each_generated_event_class_has_an_entry
+    mapped = WorkOS::WebhookEvent::EVENT_DATA_MODELS.keys.map { |event_name| event_name.delete("._").downcase }
+
+    assert_empty GENERATED_EVENT_CLASSES.keys - mapped
   end
 
   def test_vault_event_data_exposes_its_fields
