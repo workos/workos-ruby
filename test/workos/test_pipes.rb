@@ -11,6 +11,90 @@ class PipesTest < Minitest::Test
     @client = WorkOS::Client.new(api_key: "sk_test_123")
   end
 
+  def test_list_organization_data_integration_configurations_returns_expected_result
+    stub_request(:get, %r{\Ahttps://api\.workos\.com/organizations/stub/data_integration_configurations(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.pipes.list_organization_data_integration_configurations(organization_id: "stub")
+    refute_nil result
+  end
+
+  def test_update_organization_data_integration_configuration_returns_expected_result
+    stub_request(:put, %r{\Ahttps://api\.workos\.com/organizations/stub/data_integration_configurations/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.pipes.update_organization_data_integration_configuration(organization_id: "stub", slug: "stub")
+    refute_nil result
+  end
+
+  def test_get_organization_connected_account_returns_expected_result
+    stub_request(:get, %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.pipes.get_organization_connected_account(organization_id: "stub", slug: "stub")
+    refute_nil result
+  end
+
+  def test_create_organization_connected_account_returns_expected_result
+    stub_request(:post, %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.pipes.create_organization_connected_account(organization_id: "stub", slug: "stub", user_id: "stub")
+    refute_nil result
+  end
+
+  def test_update_organization_connected_account_returns_expected_result
+    stub_request(:put, %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.pipes.update_organization_connected_account(organization_id: "stub", slug: "stub", user_id: "stub")
+    refute_nil result
+  end
+
+  def test_delete_organization_connected_account_returns_expected_result
+    stub_request(:delete, %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.pipes.delete_organization_connected_account(organization_id: "stub", slug: "stub")
+    assert_nil result
+  end
+
+  def test_list_organization_data_providers_returns_expected_result
+    stub_request(:get, %r{\Ahttps://api\.workos\.com/organizations/stub/data_providers(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.pipes.list_organization_data_providers(organization_id: "stub")
+    refute_nil result
+  end
+
+  def test_get_user_connected_account_returns_expected_result
+    stub_request(:get, %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.pipes.get_user_connected_account(user_id: "stub", slug: "stub")
+    refute_nil result
+  end
+
+  def test_create_user_connected_account_returns_expected_result
+    stub_request(:post, %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.pipes.create_user_connected_account(user_id: "stub", slug: "stub")
+    refute_nil result
+  end
+
+  def test_update_user_connected_account_returns_expected_result
+    stub_request(:put, %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.pipes.update_user_connected_account(user_id: "stub", slug: "stub")
+    refute_nil result
+  end
+
+  def test_delete_user_connected_account_returns_expected_result
+    stub_request(:delete, %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.pipes.delete_user_connected_account(user_id: "stub", slug: "stub")
+    assert_nil result
+  end
+
+  def test_list_user_data_providers_returns_expected_result
+    stub_request(:get, %r{\Ahttps://api\.workos\.com/user_management/users/stub/data_providers(\?|\z)})
+      .to_return(body: "{}", status: 200)
+    result = @client.pipes.list_user_data_providers(user_id: "stub")
+    refute_nil result
+  end
+
   def test_list_data_integrations_returns_expected_result
     stub_request(:get, %r{\Ahttps://api\.workos\.com/data-integrations(\?|\z)})
       .to_return(body: '{"data": [], "list_metadata": {}}', status: 200)
@@ -123,78 +207,20 @@ class PipesTest < Minitest::Test
     refute_nil result
   end
 
-  def test_get_organization_connected_account_returns_expected_result
-    stub_request(:get, %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)})
-      .to_return(body: "{}", status: 200)
-    result = @client.pipes.get_organization_connected_account(organization_id: "stub", slug: "stub")
-    refute_nil result
-  end
-
-  def test_create_organization_connected_account_returns_expected_result
-    stub_request(:post, %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)})
-      .to_return(body: "{}", status: 200)
-    result = @client.pipes.create_organization_connected_account(organization_id: "stub", slug: "stub", user_id: "stub")
-    refute_nil result
-  end
-
-  def test_update_organization_connected_account_returns_expected_result
-    stub_request(:put, %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)})
-      .to_return(body: "{}", status: 200)
-    result = @client.pipes.update_organization_connected_account(organization_id: "stub", slug: "stub", user_id: "stub")
-    refute_nil result
-  end
-
-  def test_delete_organization_connected_account_returns_expected_result
-    stub_request(:delete, %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)})
-      .to_return(body: "{}", status: 200)
-    result = @client.pipes.delete_organization_connected_account(organization_id: "stub", slug: "stub")
-    assert_nil result
-  end
-
-  def test_list_organization_data_providers_returns_expected_result
-    stub_request(:get, %r{\Ahttps://api\.workos\.com/organizations/stub/data_providers(\?|\z)})
-      .to_return(body: "{}", status: 200)
-    result = @client.pipes.list_organization_data_providers(organization_id: "stub")
-    refute_nil result
-  end
-
-  def test_get_user_connected_account_returns_expected_result
-    stub_request(:get, %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)})
-      .to_return(body: "{}", status: 200)
-    result = @client.pipes.get_user_connected_account(user_id: "stub", slug: "stub")
-    refute_nil result
-  end
-
-  def test_create_user_connected_account_returns_expected_result
-    stub_request(:post, %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)})
-      .to_return(body: "{}", status: 200)
-    result = @client.pipes.create_user_connected_account(user_id: "stub", slug: "stub")
-    refute_nil result
-  end
-
-  def test_update_user_connected_account_returns_expected_result
-    stub_request(:put, %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)})
-      .to_return(body: "{}", status: 200)
-    result = @client.pipes.update_user_connected_account(user_id: "stub", slug: "stub")
-    refute_nil result
-  end
-
-  def test_delete_user_connected_account_returns_expected_result
-    stub_request(:delete, %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)})
-      .to_return(body: "{}", status: 200)
-    result = @client.pipes.delete_user_connected_account(user_id: "stub", slug: "stub")
-    assert_nil result
-  end
-
-  def test_list_user_data_providers_returns_expected_result
-    stub_request(:get, %r{\Ahttps://api\.workos\.com/user_management/users/stub/data_providers(\?|\z)})
-      .to_return(body: "{}", status: 200)
-    result = @client.pipes.list_user_data_providers(user_id: "stub")
-    refute_nil result
-  end
-
   # Parameterized authentication error tests (one per endpoint).
   [
+    {name: :list_organization_data_integration_configurations, verb: :get, url: %r{\Ahttps://api\.workos\.com/organizations/stub/data_integration_configurations(\?|\z)}, args: {organization_id: "stub"}},
+    {name: :update_organization_data_integration_configuration, verb: :put, url: %r{\Ahttps://api\.workos\.com/organizations/stub/data_integration_configurations/stub(\?|\z)}, args: {organization_id: "stub", slug: "stub"}},
+    {name: :get_organization_connected_account, verb: :get, url: %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)}, args: {organization_id: "stub", slug: "stub"}},
+    {name: :create_organization_connected_account, verb: :post, url: %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)}, args: {organization_id: "stub", slug: "stub", user_id: "stub"}},
+    {name: :update_organization_connected_account, verb: :put, url: %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)}, args: {organization_id: "stub", slug: "stub", user_id: "stub"}},
+    {name: :delete_organization_connected_account, verb: :delete, url: %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)}, args: {organization_id: "stub", slug: "stub"}},
+    {name: :list_organization_data_providers, verb: :get, url: %r{\Ahttps://api\.workos\.com/organizations/stub/data_providers(\?|\z)}, args: {organization_id: "stub"}},
+    {name: :get_user_connected_account, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)}, args: {user_id: "stub", slug: "stub"}},
+    {name: :create_user_connected_account, verb: :post, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)}, args: {user_id: "stub", slug: "stub"}},
+    {name: :update_user_connected_account, verb: :put, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)}, args: {user_id: "stub", slug: "stub"}},
+    {name: :delete_user_connected_account, verb: :delete, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)}, args: {user_id: "stub", slug: "stub"}},
+    {name: :list_user_data_providers, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub/data_providers(\?|\z)}, args: {user_id: "stub"}},
     {name: :list_data_integrations, verb: :get, url: %r{\Ahttps://api\.workos\.com/data-integrations(\?|\z)}},
     {name: :create_data_integration, verb: :post, url: %r{\Ahttps://api\.workos\.com/data-integrations(\?|\z)}, args: {provider: "stub"}},
     {name: :finish_connection, verb: :post, url: %r{\Ahttps://api\.workos\.com/data-integrations/finish(\?|\z)}, args: {connect_code: "stub", code_verifier: "stub"}},
@@ -210,17 +236,7 @@ class PipesTest < Minitest::Test
     {name: :list_data_integration_organization, verb: :get, url: %r{\Ahttps://api\.workos\.com/data-integrations/stub/organization(\?|\z)}, args: {slug: "stub"}},
     {name: :update_data_integration_organization, verb: :put, url: %r{\Ahttps://api\.workos\.com/data-integrations/stub/organization(\?|\z)}, args: {slug: "stub"}},
     {name: :delete_data_integration_organization, verb: :delete, url: %r{\Ahttps://api\.workos\.com/data-integrations/stub/organization(\?|\z)}, args: {slug: "stub"}},
-    {name: :get_access_token, verb: :post, url: %r{\Ahttps://api\.workos\.com/data-integrations/stub/token(\?|\z)}, args: {provider: "stub", user_id: "stub"}},
-    {name: :get_organization_connected_account, verb: :get, url: %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)}, args: {organization_id: "stub", slug: "stub"}},
-    {name: :create_organization_connected_account, verb: :post, url: %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)}, args: {organization_id: "stub", slug: "stub", user_id: "stub"}},
-    {name: :update_organization_connected_account, verb: :put, url: %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)}, args: {organization_id: "stub", slug: "stub", user_id: "stub"}},
-    {name: :delete_organization_connected_account, verb: :delete, url: %r{\Ahttps://api\.workos\.com/organizations/stub/connected_accounts/stub(\?|\z)}, args: {organization_id: "stub", slug: "stub"}},
-    {name: :list_organization_data_providers, verb: :get, url: %r{\Ahttps://api\.workos\.com/organizations/stub/data_providers(\?|\z)}, args: {organization_id: "stub"}},
-    {name: :get_user_connected_account, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)}, args: {user_id: "stub", slug: "stub"}},
-    {name: :create_user_connected_account, verb: :post, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)}, args: {user_id: "stub", slug: "stub"}},
-    {name: :update_user_connected_account, verb: :put, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)}, args: {user_id: "stub", slug: "stub"}},
-    {name: :delete_user_connected_account, verb: :delete, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub/connected_accounts/stub(\?|\z)}, args: {user_id: "stub", slug: "stub"}},
-    {name: :list_user_data_providers, verb: :get, url: %r{\Ahttps://api\.workos\.com/user_management/users/stub/data_providers(\?|\z)}, args: {user_id: "stub"}}
+    {name: :get_access_token, verb: :post, url: %r{\Ahttps://api\.workos\.com/data-integrations/stub/token(\?|\z)}, args: {provider: "stub", user_id: "stub"}}
   ].each do |spec|
     define_method("test_#{spec[:name]}_raises_authentication_error_on_401") do
       stub_request(spec[:verb], spec[:url])
