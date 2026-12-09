@@ -8,14 +8,22 @@ module WorkOS
       id: :id,
       status: :status,
       user_code: :user_code,
-      organizations: :organizations
+      organizations: :organizations,
+      agent_client: :agent_client,
+      resource: :resource,
+      organization: :organization,
+      agent_profiles: :agent_profiles
     }.freeze
 
     attr_accessor \
       :id,
       :status,
       :user_code,
-      :organizations
+      :organizations,
+      :agent_client,
+      :resource,
+      :organization,
+      :agent_profiles
 
     def initialize(json)
       hash = self.class.normalize(json)
@@ -23,6 +31,10 @@ module WorkOS
       @status = hash[:status]
       @user_code = hash[:user_code]
       @organizations = (hash[:organizations] || []).map { |item| item ? WorkOS::ClaimViewResponseOrganization.new(item) : nil }
+      @agent_client = hash[:agent_client] ? WorkOS::ClaimViewResponseAgentClient.new(hash[:agent_client]) : nil
+      @resource = hash[:resource] ? WorkOS::ClaimViewResponseResource.new(hash[:resource]) : nil
+      @organization = hash[:organization] ? WorkOS::ClaimViewResponseOrganization.new(hash[:organization]) : nil
+      @agent_profiles = (hash[:agent_profiles] || []).map { |item| item ? WorkOS::ClaimViewResponseAgentProfile.new(item) : nil }
     end
   end
 end

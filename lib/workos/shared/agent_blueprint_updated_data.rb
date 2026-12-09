@@ -9,6 +9,8 @@ module WorkOS
       id: :id,
       name: :name,
       description: :description,
+      permissions_enforcement: :permissions_enforcement,
+      allowed_auth_methods: :allowed_auth_methods,
       permissions: :permissions,
       scoped_permissions: :scoped_permissions,
       invocable_by: :invocable_by,
@@ -26,6 +28,8 @@ module WorkOS
       :id,
       :name,
       :description,
+      :permissions_enforcement,
+      :allowed_auth_methods,
       :scoped_permissions,
       :invocable_by,
       :invocable_as,
@@ -46,6 +50,8 @@ module WorkOS
       @id = hash[:id]
       @name = hash[:name]
       @description = hash[:description]
+      @permissions_enforcement = hash[:permissions_enforcement]
+      @allowed_auth_methods = hash[:allowed_auth_methods] || []
       @permissions = hash[:permissions] || []
       @scoped_permissions = (hash[:scoped_permissions] || []).map { |item| item ? WorkOS::AgentBlueprintUpdatedDataScopedPermission.new(item) : nil }
       @invocable_by = hash[:invocable_by] ? WorkOS::AgentBlueprintUpdatedDataInvocableBy.new(hash[:invocable_by]) : nil
