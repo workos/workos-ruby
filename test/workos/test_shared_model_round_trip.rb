@@ -1112,6 +1112,18 @@ class SharedModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
+  def test_deprecated_events_error_body_round_trip
+    fixture = {
+      "code" => "deprecated_events",
+      "message" => "stub"
+    }
+    model = WorkOS::DeprecatedEventsErrorBody.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["message"], json[:message]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
   def test_error_response_round_trip
     fixture = {
       "error" => "stub"
@@ -3891,12 +3903,6 @@ class SharedModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
-  def test_radar_detection_repeat_sign_up_details_round_trip
-    model = WorkOS::RadarDetectionRepeatSignUpDetails.new("{}")
-    json = model.to_h
-    assert_kind_of Hash, json
-  end
-
   def test_radar_detection_repeat_sign_up_details_email_round_trip
     fixture = {
       "matched_on" => "email",
@@ -3942,12 +3948,6 @@ class SharedModelRoundTripTest < Minitest::Test
     json = model.to_h
     assert_kind_of Hash, json
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
-  end
-
-  def test_radar_detection_restriction_details_round_trip
-    model = WorkOS::RadarDetectionRestrictionDetails.new("{}")
-    json = model.to_h
-    assert_kind_of Hash, json
   end
 
   def test_radar_detection_restriction_details_list_round_trip
@@ -4059,12 +4059,15 @@ class SharedModelRoundTripTest < Minitest::Test
       "summary" => "stub",
       "allowed_by" => {},
       "control" => "repeat_sign_up",
-      "details" => {}
+      "details" => {"matched_on" => "email"}
     }
     model = WorkOS::RepeatSignUp.new(fixture.to_json)
     json = model.to_h
     assert_kind_of Hash, json
     assert_equal fixture["summary"], json[:summary]
+    assert_kind_of WorkOS::RadarDetectionRepeatSignUpDetailsEmail, model.details
+    assert_kind_of WorkOS::RadarDetectionRepeatSignUpDetailsEmail, WorkOS::RepeatSignUp.new(fixture).details
+    assert_equal fixture["details"], json[:details].slice(:matched_on).transform_keys(&:to_s)
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
@@ -4101,12 +4104,15 @@ class SharedModelRoundTripTest < Minitest::Test
       "summary" => "stub",
       "allowed_by" => {},
       "control" => "restriction",
-      "details" => {}
+      "details" => {"type" => "list"}
     }
     model = WorkOS::RadarDetectionEvidenceRestriction.new(fixture.to_json)
     json = model.to_h
     assert_kind_of Hash, json
     assert_equal fixture["summary"], json[:summary]
+    assert_kind_of WorkOS::RadarDetectionRestrictionDetailsList, model.details
+    assert_kind_of WorkOS::RadarDetectionRestrictionDetailsList, WorkOS::RadarDetectionEvidenceRestriction.new(fixture).details
+    assert_equal fixture["details"], json[:details].slice(:type).transform_keys(&:to_s)
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 

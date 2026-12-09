@@ -22,7 +22,7 @@ module WorkOS
       @summary = hash[:summary]
       @allowed_by = hash[:allowed_by] ? WorkOS::RadarDetectionAllowedBy.new(hash[:allowed_by]) : nil
       @control = hash[:control]
-      @details = hash[:details] ? WorkOS::RadarDetectionRepeatSignUpDetails.new(hash[:details]) : nil
+      @details = hash[:details] ? (case self.class.normalize(hash[:details])[:matched_on] when "email" then WorkOS::RadarDetectionRepeatSignUpDetailsEmail.new(hash[:details]) when "normalized_email" then WorkOS::NormalizedEmail.new(hash[:details]) else hash[:details] end) : nil
     end
   end
 end

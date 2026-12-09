@@ -27,10 +27,10 @@ module WorkOS
     sig { params(value: String).returns(String) }
     def control=(value); end
 
-    sig { returns(WorkOS::RadarDetectionRepeatSignUpDetails) }
+    sig { returns(T.any(WorkOS::RadarDetectionRepeatSignUpDetailsEmail, WorkOS::NormalizedEmail)) }
     def details; end
 
-    sig { params(value: WorkOS::RadarDetectionRepeatSignUpDetails).returns(WorkOS::RadarDetectionRepeatSignUpDetails) }
+    sig { params(value: T.any(WorkOS::RadarDetectionRepeatSignUpDetailsEmail, WorkOS::NormalizedEmail)).returns(T.any(WorkOS::RadarDetectionRepeatSignUpDetailsEmail, WorkOS::NormalizedEmail)) }
     def details=(value); end
 
     sig { returns(T::Hash[Symbol, T.untyped]) }
