@@ -2,64 +2,339 @@
 
 ## [11.0.0](https://github.com/workos/workos-ruby/compare/v10.7.0...v11.0.0) (2026-12-10)
 
-
 ### ⚠ BREAKING CHANGES
 
 * The [v11 migration guide](https://github.com/workos/workos-ruby/blob/main/docs/V11_MIGRATION_GUIDE.md) shows how to update your code for each breaking change in 11.0.0. For 87 webhook event types, `event.data` is now a typed model and not a Hash. `client.pipes_provider` is now `client.pipes`, and four Directory Sync methods have new names. Ruby reports each change as an error only when the changed line runs. One call gives no error: `event.data.to_h["id"]` is now `nil`. ([#605](https://github.com/workos/workos-ruby/issues/605))
-* **radar:** SDK surface change: Symbol "RadarDetectionEvidence" was removed ([#604](https://github.com/workos/workos-ruby/issues/604))
-* **webhooks:** Parse each event with a data model into that model ([#599](https://github.com/workos/workos-ruby/issues/599))
-* **pipes:** Change Pipes API surface ([#597](https://github.com/workos/workos-ruby/issues/597))
 * **session:** This release removes the `WorkOS::SessionManager::JWK_ALGORITHMS` constant. Remove each use of the constant from the application.
 
 ### Features
 
 * Add opt-in proxy option to the client ([#581](https://github.com/workos/workos-ruby/issues/581)) ([399682a](https://github.com/workos/workos-ruby/commit/399682a4ddb046ef105aba060604c1e13fe7d4ab))
-* **agents:** Add endpoint `GET /agents/registrations` ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
-* **agents:** Update agents API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
-* **connect:** Add Connect API surface ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
-* **connect:** Add Connect API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
-* **directory_sync:** Change directory sync API surface ([#586](https://github.com/workos/workos-ruby/issues/586)) ([9c2cfe5](https://github.com/workos/workos-ruby/commit/9c2cfe5e5f0503be15fef516106caace27b1ce9f))
-* **events:** Add events API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
-* **organizations:** Add `deprecated_events` to `ErrorBodyCode` ([#604](https://github.com/workos/workos-ruby/issues/604)) ([82643d4](https://github.com/workos/workos-ruby/commit/82643d44ffb604496b37a99330f6fe68bdb632f3))
-* **organizations:** Add organization API surface ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
-* **organizations:** Add organization API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
-* **pipes:** Add `none` to `DataIntegrationCustomProviderAuthenticateVia` ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
-* **pipes:** Change Pipes API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
-* **protected_resources:** Add protected resources API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
-* **radar:** SDK surface change: Symbol "RadarDetectionEvidence" was removed ([#604](https://github.com/workos/workos-ruby/issues/604)) ([82643d4](https://github.com/workos/workos-ruby/commit/82643d44ffb604496b37a99330f6fe68bdb632f3))
 * **session:** accept each JWT algorithm that the JWKS key can verify ([b0b3398](https://github.com/workos/workos-ruby/commit/b0b33980e0d8e4b3b2d6135742cfa20d3f7c1c76))
-* **sso:** Add SSO API surface ([#586](https://github.com/workos/workos-ruby/issues/586)) ([9c2cfe5](https://github.com/workos/workos-ruby/commit/9c2cfe5e5f0503be15fef516106caace27b1ce9f))
-* **user_management:** Add user management API surface ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
-* **user_management:** Add user management operations and models ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
-* **vault:** Add vault operations and models ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
-* **webhooks:** Add model `DeprecatedEventsErrorBody` ([#604](https://github.com/workos/workos-ruby/issues/604)) ([82643d4](https://github.com/workos/workos-ruby/commit/82643d44ffb604496b37a99330f6fe68bdb632f3))
-* **webhooks:** Add webhook API surface ([#586](https://github.com/workos/workos-ruby/issues/586)) ([9c2cfe5](https://github.com/workos/workos-ruby/commit/9c2cfe5e5f0503be15fef516106caace27b1ce9f))
-* **webhooks:** Parse each event with a data model into that model ([#599](https://github.com/workos/workos-ruby/issues/599)) ([4dac1e5](https://github.com/workos/workos-ruby/commit/4dac1e543aed4399ffe86f8adc4f4bf49d93531e))
 * **webhooks:** Parse feature_flags.* events into typed models ([#580](https://github.com/workos/workos-ruby/issues/580)) ([9ce55ea](https://github.com/workos/workos-ruby/commit/9ce55ea1f27ab6e6e09e46d00d3fced8d8fa2ac7))
-* **webhooks:** Update webhook API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
 * **workload-identity:** Add workload identity federation ([#584](https://github.com/workos/workos-ruby/issues/584)) ([45f6c81](https://github.com/workos/workos-ruby/commit/45f6c816ea3d312211f4e489cdeab73fdbb04f0c))
 
 
 ### Bug Fixes
 
-* **agents:** Change the type of `ClaimViewResponse.user_code` ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
 * **client:** cap Retry-After wait at 60 seconds ([#594](https://github.com/workos/workos-ruby/issues/594)) ([2172545](https://github.com/workos/workos-ruby/commit/217254504b012eb541adf9a7d46898ca9b8ef38a))
-* **connect:** Change errors for endpoint `POST /authkit/oauth2/complete` ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
 * **deps:crypto:** update dependency jwt to v3.4.0 ([#595](https://github.com/workos/workos-ruby/issues/595)) ([d379daf](https://github.com/workos/workos-ruby/commit/d379daf84116bc0d78b5be88e6ab718a2808d054))
-* **events:** Updated model `EventSchema` ([#586](https://github.com/workos/workos-ruby/issues/586)) ([9c2cfe5](https://github.com/workos/workos-ruby/commit/9c2cfe5e5f0503be15fef516106caace27b1ce9f))
-* **events:** Updated model `EventSchema` ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
 * respect the SDK retry budget for pooled HTTP requests ([#588](https://github.com/workos/workos-ruby/issues/588)) ([15c2e1f](https://github.com/workos/workos-ruby/commit/15c2e1fa17b3ac852042a909b6747467a6f7eb8b))
 * **session:** accept ES256 access tokens and ignore unknown JWKS keys ([#589](https://github.com/workos/workos-ruby/issues/589)) ([548ed31](https://github.com/workos/workos-ruby/commit/548ed31bbc7e0c04a54e722787ba9f5e9644eebb))
 * **session:** Correct the SessionManager RBI signatures ([#582](https://github.com/workos/workos-ruby/issues/582)) ([32fb319](https://github.com/workos/workos-ruby/commit/32fb319a2837a3d455059035d71b37f77585e84f))
-* **sso:** Update SSO API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
-* **user_management:** Change errors for endpoint `POST /user_management/authenticate` ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
-* **user_management:** Update user management API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
-* **webhooks:** Update webhook API surface ([#604](https://github.com/workos/workos-ruby/issues/604)) ([82643d4](https://github.com/workos/workos-ruby/commit/82643d44ffb604496b37a99330f6fe68bdb632f3))
 
 
 ### Documentation
 
 * Add the v11 migration guide and correct the 11.0.0 release notes ([#605](https://github.com/workos/workos-ruby/issues/605)) ([d07a92c](https://github.com/workos/workos-ruby/commit/d07a92c0d56fc2d77958fd05c221ef6f8bbf33c8))
+
+* [#586](https://github.com/workos/workos-ruby/pull/586) feat(generated)!: regenerate from spec (4 changes)
+
+  **⚠️ Breaking**
+
+  The [v11 migration guide](https://github.com/workos/workos-ruby/blob/main/docs/V11_MIGRATION_GUIDE.md) shows how to update your code for each change.
+
+  * **[directory_sync](https://workos.com/docs/reference/directory-sync)**:
+    * Renamed `DirectorySync#list_directory_groups` to `list_groups_for_directory`, and `list_directory_users` to `list_users_for_directory`
+    * Renamed `DirectorySync#get_directory_group` to `get_group_for_directory`, and `get_directory_user` to `get_user_for_directory`
+  * **[audit_logs](https://workos.com/docs/reference/audit-logs)**:
+    * Changed the Sorbet type of `AuditLogEvent#occurred_at` from `String` to `T.nilable(String)`
+
+  **Features**
+  * **[agents](https://workos.com/docs/reference/agents)**:
+    * Added model `AgentBlueprintScopedPermission`
+    * Added model `AgentBlueprintsCreateRequestPermission`
+    * Added model `AgentBlueprintsUpdateRequestPermission`
+    * Added `scoped_permissions` to `AgentBlueprint`
+    * Changed access for `AgentBlueprint.permissions`
+    * Changed access for `AgentBlueprintsCreateRequest.permissions`
+    * Changed access for `AgentBlueprintsUpdateRequest.permissions`
+    * Added enum `AgentBlueprintScopedPermissionInstanceTypes`
+    * Added enum `AgentBlueprintsCreateRequestPermissionInstanceTypes`
+    * Added enum `AgentBlueprintsUpdateRequestPermissionInstanceTypes`
+  * **[audit_logs](https://workos.com/docs/reference/audit-logs)**:
+    * Made `AuditLogEvent.occurred_at` optional
+  * **[authorization](https://workos.com/docs/reference/fga)**:
+    * Added model `PatchRoleAssignmentEntry`
+    * Added model `PatchRoleAssignments`
+    * Added model `RoleAssignmentUpdateOverlapErrorBody`
+    * Added endpoint `PATCH /authorization/organization_memberships/{organization_membership_id}/role_assignments`
+  * **[organization_membership](https://workos.com/docs/reference/authkit/organization-membership)**:
+    * Added model `EntityNotFoundErrorBodyWithIdsList`
+    * Added model `EntityNotFoundErrorBodyWithEntityId`
+  * **[organizations](https://workos.com/docs/reference/organization)**:
+    * Added model `IssuerTrustsCreateRequest`
+    * Added model `IssuerTrustsUpdateRequest`
+    * Added `invalid_issuer_metadata` to `ErrorBodyCode`
+    * Added `invalid_issuer_url` to `ErrorBodyCode`
+    * Added `issuer_already_trusted` to `ErrorBodyCode`
+    * Added `not_claude_issuer` to `ErrorBodyCode`
+    * Added `organization_already_has_trust` to `ErrorBodyCode`
+    * Added `organization_has_idp_managed_ema` to `ErrorBodyCode`
+    * Added `organization_without_verified_domain` to `ErrorBodyCode`
+    * Added endpoint `POST /organizations/{organization_id}/issuer_trusts`
+    * Added endpoint `PATCH /organizations/{organization_id}/issuer_trusts/{id}`
+    * Added endpoint `DELETE /organizations/{organization_id}/issuer_trusts/{id}`
+    * Added model `IssuerTrustList`
+    * Added model `IssuerTrustListListMetadata`
+    * Added service `OrganizationsIssuerTrusts`
+  * **[events](https://workos.com/docs/reference/events)**:
+    * Added model `IssuerTrust`
+  * **[pipes](https://workos.com/docs/reference/pipes)**:
+    * Added `radar_sms_challenge` to `ErrorBodyCode`
+    * Added `entities_not_found` to `ErrorBodyCode`
+    * Added `discovery_endpoint_tenant_not_allowed` to `ErrorBodyCode`
+    * Added `cannot_remove_group_sourced_role` to `ErrorBodyCode`
+    * Added `role_assignment_update_overlap` to `ErrorBodyCode`
+  * **[radar](https://workos.com/docs/reference/radar)**:
+    * Added model `RadarDetectionList`
+    * Added model `RadarDetectionAllowedBy`
+    * Added model `RadarDetectionEvidence`
+    * Added model `RadarDetection`
+    * Added model `RadarDetectionLocation`
+    * Added enum `RadarDetectionListType`
+    * Added enum `RadarDetectionListAction`
+    * Added enum `RadarDetectionControl`
+    * Added enum `RadarDetectionVerdict`
+    * Added enum `RadarDetectionChallengeType`
+    * Added enum `RadarDetectionAction`
+    * Added enum `RadarDetectionAuthMethod`
+    * Added endpoint `GET /radar/detections/{id}`
+    * Added model `RadarSmsChallengeErrorBody`
+  * **[user_management](https://workos.com/docs/reference/authkit/user)**:
+    * Added endpoint `DELETE /user_management/cors_origins/{id}`
+  * **[webhooks](https://workos.com/docs/reference/webhooks)**:
+    * Added `connection.saml_certificate_replaced` to `CreateWebhookEndpointEvents`
+    * Added `connection.saml_certificate_replaced` to `UpdateWebhookEndpointEvents`
+    * Added `issuer_trust.created` to `CreateWebhookEndpointEvents`
+    * Added `issuer_trust.deleted` to `CreateWebhookEndpointEvents`
+    * Added `issuer_trust.updated` to `CreateWebhookEndpointEvents`
+    * Added `issuer_trust.created` to `UpdateWebhookEndpointEvents`
+    * Added `issuer_trust.deleted` to `UpdateWebhookEndpointEvents`
+    * Added `issuer_trust.updated` to `UpdateWebhookEndpointEvents`
+    * Added endpoint `GET /webhook_endpoints/{id}`
+    * Added `application.token_exchange_failed` to `CreateWebhookEndpointEvents`
+    * Added `application.token_exchange_succeeded` to `CreateWebhookEndpointEvents`
+    * Added `application.token_exchange_failed` to `UpdateWebhookEndpointEvents`
+    * Added `application.token_exchange_succeeded` to `UpdateWebhookEndpointEvents`
+
+  **Fixes**
+  * **[agents](https://workos.com/docs/reference/agents)**:
+    * Changed the type of `AgentBlueprintsCreateRequest.permissions`
+    * Changed the type of `AgentBlueprintsUpdateRequest.permissions`
+  * **[events](https://workos.com/docs/reference/events)**:
+    * Updated model `EventSchema`
+  * **[organization_membership](https://workos.com/docs/reference/authkit/organization-membership)**:
+    * Changed errors for endpoint `POST /user_management/organization_memberships`
+  * **[user_management](https://workos.com/docs/reference/authkit/user)**:
+    * Changed errors for endpoint `POST /user_management/authenticate`
+    * Changed errors for endpoint `POST /user_management/users`
+
+* [#587](https://github.com/workos/workos-ruby/pull/587) feat(generated): regenerate from spec (6 changes)
+
+  **Features**
+  * **[agents](https://workos.com/docs/reference/agents)**:
+    * Added endpoint `GET /agents/registrations`
+  * **[organization_membership](https://workos.com/docs/reference/authkit/organization-membership)**:
+    * Added model `InvalidOrganizationMembershipErrorBody`
+  * **[user_management](https://workos.com/docs/reference/authkit/user)**:
+    * Added `organization_id` to `UserManagementLoginRequest`
+    * Added endpoint `GET /user_management/users/identities/{provider}/{idp_id}`
+  * **[organizations](https://workos.com/docs/reference/organization)**:
+    * Added `invalid_organization_membership` to `ErrorBodyCode`
+    * Added `radar_email_challenge` to `ErrorBodyCode`
+  * **[radar](https://workos.com/docs/reference/radar)**:
+    * Added model `RadarEmailChallengeErrorBody`
+
+  **Fixes**
+  * **[connect](https://workos.com/docs/reference/workos-connect/standalone)**:
+    * Changed errors for endpoint `POST /authkit/oauth2/complete`
+  * **[user_management](https://workos.com/docs/reference/authkit/user)**:
+    * Changed errors for endpoint `POST /user_management/authenticate`
+
+* [#597](https://github.com/workos/workos-ruby/pull/597) feat(generated)!: regenerate from spec (14 changes)
+
+  **⚠️ Breaking**
+
+  The [v11 migration guide](https://github.com/workos/workos-ruby/blob/main/docs/V11_MIGRATION_GUIDE.md) shows how to update your code for each change.
+
+  * **[pipes](https://workos.com/docs/reference/pipes)**:
+    * Removed the accessor `client.pipes_provider` and the class `WorkOS::PipesProvider`
+    * Moved its two methods to `client.pipes`, with the same names and keyword arguments
+    * Removed `WorkOS::Types::PipesProviderOwnership`: use `WorkOS::Types::PipesOwnership`
+  * **names**:
+    * Renamed class `WorkOS::PkceNotSupportedOAuthErrorBody` to `WorkOS::PKCENotSupportedOAuthErrorBody`
+  * **[agents](https://workos.com/docs/reference/agents)**:
+    * Changed the Sorbet type of `ClaimViewResponse#user_code` from `String` to `T.nilable(String)`
+  * **[webhooks](https://workos.com/docs/reference/webhooks)**:
+    * Changed the Sorbet type of `WebhookEndpoint#secret` from `String` to `T.nilable(String)`
+
+  **Features**
+  * **[agents](https://workos.com/docs/reference/agents)**:
+    * Added model `ClaimViewResponseAgentClient`
+    * Added model `ClaimViewResponseResource`
+    * Added model `ClaimViewResponseAgentProfile`
+    * Added `agent_client` to `ClaimViewResponse`
+    * Added `resource` to `ClaimViewResponse`
+    * Added `organization` to `ClaimViewResponse`
+    * Added `agent_profiles` to `ClaimViewResponse`
+    * Added enum `ClaimViewResponseAgentProfilePermissionsEnforcement`
+    * Added `allowed_auth_methods` to `AgentBlueprint`
+    * Added `allowed_auth_methods` to `AgentBlueprintsCreateRequest`
+    * Added `allowed_auth_methods` to `AgentBlueprintsUpdateRequest`
+    * Added `revoke_existing_grants` to `AgentBlueprintsUpdateRequest`
+    * Added enum `AgentBlueprintAllowedAuthMethods`
+    * Added enum `AgentBlueprintsCreateRequestAllowedAuthMethods`
+    * Added enum `AgentBlueprintsUpdateRequestAllowedAuthMethods`
+    * Changed access for `AgentBlueprintsCreateRequestPermission.instance_types`
+    * Changed access for `AgentBlueprintsCreateRequestInvocableAs.instance_types`
+    * Changed access for `AgentBlueprintsUpdateRequestPermission.instance_types`
+    * Changed access for `AgentBlueprintsUpdateRequestInvocableAs.instance_types`
+    * Added `anonymous` to `AgentInstanceType`
+    * Added `anonymous` to `AgentBlueprintScopedPermissionInstanceTypes`
+    * Added `anonymous` to `AgentBlueprintInvocableAsInstanceTypes`
+    * Added `anonymous` to `AgentBlueprintsCreateRequestPermissionInstanceTypes`
+    * Added `anonymous` to `AgentBlueprintsCreateRequestInvocableAsInstanceTypes`
+    * Added `anonymous` to `AgentBlueprintsUpdateRequestPermissionInstanceTypes`
+    * Added `anonymous` to `AgentBlueprintsUpdateRequestInvocableAsInstanceTypes`
+    * Added `permissions_enforcement` to `AgentBlueprint`
+    * Added `permissions_enforcement` to `AgentBlueprintsCreateRequest`
+    * Added `permissions_enforcement` to `AgentBlueprintsUpdateRequest`
+    * Added enum `AgentBlueprintPermissionsEnforcement`
+    * Added enum `AgentBlueprintsCreateRequestPermissionsEnforcement`
+    * Added enum `AgentBlueprintsUpdateRequestPermissionsEnforcement`
+    * Added `application_grant_id` to `AgentTokenValidation`
+  * **[organizations](https://workos.com/docs/reference/organization)**:
+    * Added endpoint `GET /organizations/{organizationId}/data_integration_configurations`
+    * Added endpoint `PUT /organizations/{organizationId}/data_integration_configurations/{slug}`
+    * Added `insufficient_scope` to `ErrorBodyCode`
+    * Added `auth_method_not_allowed` to `ErrorBodyCode`
+    * Added `grant_revoked` to `ErrorBodyCode`
+    * Added `protected_resource_in_use` to `ErrorBodyCode`
+    * Added `duplicate_logout_uri` to `ErrorBodyCode`
+    * Added `invalid_logout_uri` to `ErrorBodyCode`
+    * Added `invalid_wildcard_logout_uri` to `ErrorBodyCode`
+    * Added `default_redirect_uri_required` to `ErrorBodyCode`
+    * Added `wildcard_default_redirect_uri_not_allowed` to `ErrorBodyCode`
+  * **data_integrations**:
+    * Added service `DataIntegrations`
+  * **[pipes](https://workos.com/docs/reference/pipes)**:
+    * Added `none` to `CustomProviderDefinitionAuthenticateVia`
+    * Added `none` to `UpdateCustomProviderDefinitionAuthenticateVia`
+    * Added `none` to `DataIntegrationCustomProviderAuthenticateVia`
+  * **[protected_resources](https://workos.com/docs/reference/protected-resource)**:
+    * Added endpoint `PUT /protected_resources/{id}/agent_blueprints/{agent_blueprint_id}`
+    * Added endpoint `DELETE /protected_resources/{id}/agent_blueprints/{agent_blueprint_id}`
+    * Added model `ProtectedResourcePermission`
+    * Added model `ProtectedResourcePermissionList`
+    * Added model `ProtectedResourcePermissionListListMetadata`
+    * Added model `ProtectedResourcesCreateRequestPermission`
+    * Added model `ProtectedResourcesLinkPermissionsRequest`
+    * Added model `ProtectedResourcesLinkPermissionsRequestPermission`
+    * Added model `ProtectedResourcesLinkPermissionRequest`
+    * Added `permissions` to `ProtectedResourcesCreateRequest`
+    * Added enum `ProtectedResourcePermissionKind`
+    * Added enum `ProtectedResourcesCreateRequestPermissionKind`
+    * Added enum `ProtectedResourcesLinkPermissionsRequestPermissionKind`
+    * Added enum `ProtectedResourcesLinkPermissionRequestKind`
+    * Added endpoint `GET /protected_resources/{id}/permissions`
+    * Added endpoint `POST /protected_resources/{id}/permissions`
+    * Added endpoint `PUT /protected_resources/{id}/permissions/{permission_slug}`
+    * Added endpoint `DELETE /protected_resources/{id}/permissions/{permission_slug}`
+    * Added model `ProtectedResourceList`
+    * Added model `ProtectedResourceListListMetadata`
+    * Added model `ProtectedResourcesCreateRequest`
+    * Added model `ProtectedResourcesUpdateRequest`
+    * Added enum `ProtectedResourcesCreateRequestKind`
+    * Added service `ProtectedResources`
+  * **[user_management](https://workos.com/docs/reference/authkit/user)**:
+    * Added model `InvalidLogoutUriErrorBody`
+    * Added model `InvalidWildcardLogoutUriErrorBody`
+    * Added model `LogoutUri`
+    * Added model `LogoutUrisCreateRequest`
+    * Added service `UserManagementLogoutUris`
+    * Added model `DefaultRedirectUriRequiredErrorBody`
+    * Added model `WildcardDefaultRedirectUriNotAllowedErrorBody`
+    * Added model `UpdateRedirectUri`
+    * Added endpoint `GET /user_management/redirect_uris/{id}`
+    * Added endpoint `PATCH /user_management/redirect_uris/{id}`
+  * **[vault](https://workos.com/docs/reference/vault)**:
+    * Added model `DeleteVaultKeyResponse`
+    * Added model `UpdateVaultKeyRequest`
+    * Added model `UpdateVaultKeyResponse`
+    * Added model `VaultKey`
+    * Added model `VaultKeyListResponse`
+    * Added model `VaultKeyMetadataRequest`
+    * Added model `VaultKeyMetadataResponse`
+    * Added model `VaultKeyRotation`
+    * Added model `VaultKeySummary`
+    * Added enum `VaultKeyProvider`
+    * Added enum `VaultKeySummaryProvider`
+    * Added endpoint `GET /vault/v1/keys`
+    * Added endpoint `PUT /vault/v1/keys/metadata`
+    * Added endpoint `GET /vault/v1/keys/{id}`
+    * Added endpoint `PUT /vault/v1/keys/{id}`
+    * Added endpoint `DELETE /vault/v1/keys/{id}`
+  * **[webhooks](https://workos.com/docs/reference/webhooks)**:
+    * Added model `InsufficientScopeErrorBodyWithRequiredScope`
+    * Made `WebhookEndpoint.secret` optional
+    * Changed errors for endpoint `POST /webhook_endpoints`
+    * Changed errors for endpoint `PATCH /webhook_endpoints/{id}`
+    * Added `agent.identity.deleted` to `CreateWebhookEndpointEvents`
+    * Added `agent.identity.merged` to `CreateWebhookEndpointEvents`
+    * Added `agent.identity.deleted` to `UpdateWebhookEndpointEvents`
+    * Added `agent.identity.merged` to `UpdateWebhookEndpointEvents`
+    * Added `protected_resource.created` to `CreateWebhookEndpointEvents`
+    * Added `protected_resource.deleted` to `CreateWebhookEndpointEvents`
+    * Added `protected_resource.updated` to `CreateWebhookEndpointEvents`
+    * Added `protected_resource.created` to `UpdateWebhookEndpointEvents`
+    * Added `protected_resource.deleted` to `UpdateWebhookEndpointEvents`
+    * Added `protected_resource.updated` to `UpdateWebhookEndpointEvents`
+
+  **Fixes**
+  * **[agents](https://workos.com/docs/reference/agents)**:
+    * Changed the type of `ClaimViewResponse.user_code`
+  * **[events](https://workos.com/docs/reference/events)**:
+    * Updated model `EventSchema`
+  * **[protected_resources](https://workos.com/docs/reference/protected-resource)**:
+    * Changed errors for endpoint `DELETE /protected_resources/{id}`
+  * **[sso](https://workos.com/docs/reference/sso)**:
+    * Updated endpoint `GET /sso/authorize`
+    * Updated endpoint `GET /sso/logout`
+    * Updated endpoint `GET /sso/profile`
+  * **[user_management](https://workos.com/docs/reference/authkit/user)**:
+    * Updated model `AuthorizationCodeSessionAuthenticateRequest`
+    * Updated model `RefreshTokenSessionAuthenticateRequest`
+    * Updated model `DeviceCodeSessionAuthenticateRequest`
+    * Updated endpoint `GET /sso/jwks/{clientId}`
+    * Updated endpoint `GET /user_management/authorize`
+    * Updated endpoint `POST /user_management/authorize/device`
+    * Updated endpoint `GET /user_management/sessions/logout`
+
+* [#599](https://github.com/workos/workos-ruby/pull/599) feat(webhooks)!: Parse each event with a data model into that model
+
+  **⚠️ Breaking**
+  * **[webhooks](https://workos.com/docs/reference/webhooks)**:
+    * `construct_event` gives `event.data` as a typed model for each of the 151 events of the spec. Before, 79 of these events gave a Hash.
+    * A model has no `[]` method, so `event.data["id"]` raises a `NoMethodError`. Read a field as a method (`event.data.id`), or read the Hash from `event.raw["data"]`.
+    * With the 8 `feature_flags` event types of #580, 87 event types change between 10.7.0 and 11.0.0. The [v11 migration guide](https://github.com/workos/workos-ruby/blob/main/docs/V11_MIGRATION_GUIDE.md) lists each one.
+
+  **Features**
+  * **[webhooks](https://workos.com/docs/reference/webhooks)**:
+    * Added `WorkOS::WebhookEventDataModels::BY_EVENT`, the generated map of each event type to its data model
+
+* [#604](https://github.com/workos/workos-ruby/pull/604) feat(generated)!: regenerate from spec (4 changes)
+
+  **Features**
+  * **[organizations](https://workos.com/docs/reference/organization)**:
+    * Added `deprecated_events` to `ErrorBodyCode`
+  * **[webhooks](https://workos.com/docs/reference/webhooks)**:
+    * Added model `DeprecatedEventsErrorBody`
+
+  **Fixes**
+  * **[webhooks](https://workos.com/docs/reference/webhooks)**:
+    * Changed errors for endpoint `POST /webhook_endpoints`
+    * Changed errors for endpoint `PATCH /webhook_endpoints/{id}`
 
 ## [10.7.0](https://github.com/workos/workos-ruby/compare/v10.6.0...v10.7.0) (2026-11-13)
 
