@@ -194,6 +194,30 @@ class BaseClientTest < Minitest::Test
     assert_requested(:get, url, times: 2)
   end
 
+  # Net::HTTP retries on Timeout::Error, which includes Net::WriteTimeout.
+  # With `max_retries = 0` on the connection, the SDK must do that retry.
+  def test_get_retries_a_write_timeout_and_returns_the_successful_response
+    url = "https://api.workos.com/widgets"
+    stub_request(:get, url)
+      .to_raise(Net::WriteTimeout)
+      .then.to_return(status: 200, body: "{}")
+    @client.singleton_class.define_method(:sleep) { |_duration| nil }
+
+    response = @client.request(method: :get, path: "/widgets")
+
+    assert_equal "200", response.code
+    assert_requested(:get, url, times: 2)
+  end
+
+  def test_a_write_timeout_becomes_a_connection_error_when_no_retry_remains
+    client = WorkOS::BaseClient.new(api_key: "sk_test_123", max_retries: 0)
+    stub_request(:get, "https://api.workos.com/widgets").to_raise(Net::WriteTimeout)
+
+    error = assert_raises(WorkOS::APIConnectionError) { client.request(method: :get, path: "/widgets") }
+
+    assert_kind_of Net::WriteTimeout, error.cause
+  end
+
   # Retry-After is either a number of seconds or an HTTP-date. A date used to
   # be ignored, so the client retried on its normal backoff and could run out
   # of attempts before the server was ready.

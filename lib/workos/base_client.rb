@@ -321,7 +321,7 @@ module WorkOS
         end
         log(:warn, "request error", method: request.method, path: loggable_path, status: response.code.to_i, request_id: response["x-request-id"] || response["X-Request-Id"])
         handle_error_response(response)
-      rescue Net::OpenTimeout, Net::ReadTimeout,
+      rescue Net::OpenTimeout, Net::ReadTimeout, Net::WriteTimeout,
         Errno::ECONNRESET, Errno::ECONNREFUSED, Errno::ECONNABORTED, Errno::ETIMEDOUT,
         OpenSSL::SSL::SSLError,
         IOError, Errno::EPIPE, Net::HTTPExceptions => e
