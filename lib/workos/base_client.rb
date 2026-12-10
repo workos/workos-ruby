@@ -323,8 +323,9 @@ module WorkOS
         end
         log(:warn, "request error", method: request.method, path: loggable_path, status: response.code.to_i, request_id: response["x-request-id"] || response["X-Request-Id"])
         handle_error_response(response)
-      rescue Net::OpenTimeout, Net::ReadTimeout,
-        Errno::ECONNRESET, Errno::ECONNREFUSED,
+      rescue Net::OpenTimeout, Net::ReadTimeout, Net::WriteTimeout,
+        Errno::ECONNRESET, Errno::ECONNREFUSED, Errno::ECONNABORTED, Errno::ETIMEDOUT,
+        OpenSSL::SSL::SSLError,
         IOError, Errno::EPIPE, Net::HTTPExceptions => e
         evict_connection(base)
         # Net::HTTP raises a Net::HTTPExceptions error in one case only: a
@@ -451,6 +452,8 @@ module WorkOS
       http.read_timeout = timeout
       http.open_timeout = timeout
       http.keep_alive_timeout = 30
+      # Keep retries within the SDK's retry budget.
+      http.max_retries = 0
       http.start
       cache = thread_connections
       cache[key] = http
@@ -594,11 +597,10 @@ module WorkOS
       ensure
         # Any exit from #request other than a returned response can leave
         # the socket mid-stream: a connection error the caller's rescue knows
-        # about, one it doesn't (OpenSSL::SSL::SSLError,
-        # Net::HTTPBadResponse), or a non-local exit such as an
-        # application-level Timeout.timeout or Thread#kill. A half-read
-        # socket handed back to the pool desyncs the *next* request on this
-        # thread, so drop it here rather than in the rescue.
+        # about, one it doesn't (Net::HTTPBadResponse), or a non-local exit
+        # such as an application-level Timeout.timeout or Thread#kill. A
+        # half-read socket handed back to the pool desyncs the *next* request
+        # on this thread, so drop it here rather than in the rescue.
         evict_connection(base) unless request_completed
       end
     end
