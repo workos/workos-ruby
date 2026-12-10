@@ -3,6 +3,16 @@ name: Release
 on:
   release:
     types: [published]
+  # A manual run publishes the gem of a release tag that is already there.
+  # Use it when a publish job failed and the fix is in this file. A rerun of
+  # the failed run does not help, because it uses the workflow file of the
+  # tag. Start the manual run from main.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish, for example workos-workload-identity-aws/v0.1.0"
+        required: true
+        type: string
 
 defaults:
   run:
@@ -12,10 +22,13 @@ env:
   # The version of sigstore-cli that signs each gem. See the "Attest the gem"
   # step of the `publish` job.
   SIGSTORE_CLI_VERSION: "0.3.0"
+  # The release tag: from the release event, or from the input of a manual
+  # run.
+  RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
 
 # Every GitHub Release in this repo fires this workflow: the SDK's and each
 # workload identity provider gem's. The tag says which one was released, and
-# exactly one job below runs for it.
+# exactly one job below runs for it. A manual run gives the tag as its input.
 #   vX.Y.Z                                    the workos gem
 #   workos-workload-identity-<name>/vX.Y.Z    that provider gem, from gems/
 # release-please's ruby release type always joins the component and the
@@ -23,7 +36,7 @@ env:
 jobs:
   publish:
     name: Publish to RubyGems
-    if: startsWith(github.event.release.tag_name, 'v')
+    if: startsWith(inputs.tag || github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -37,6 +50,8 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
@@ -45,7 +60,7 @@ jobs:
 
       - name: Build the gem
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${RELEASE_TAG#v}"
           bundle exec rake build
           echo "GEM_FILE=pkg/workos-${VERSION}.gem" >> "$GITHUB_ENV"
           echo "ATTESTATION_FILE=${RUNNER_TEMP}/workos-${VERSION}.gem.sigstore.json" >> "$GITHUB_ENV"
@@ -69,7 +84,7 @@ jobs:
 
   publish-workload-identity-github-actions:
     name: Publish workos-workload-identity-github-actions to RubyGems
-    if: startsWith(github.event.release.tag_name, 'workos-workload-identity-github-actions/v')
+    if: startsWith(inputs.tag || github.event.release.tag_name, 'workos-workload-identity-github-actions/v')
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -93,15 +108,15 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
 
       - name: Build the gem
-        env:
-          TAG: ${{ github.event.release.tag_name }}
         run: |
-          VERSION="${TAG#workos-workload-identity-github-actions/v}"
+          VERSION="${RELEASE_TAG#workos-workload-identity-github-actions/v}"
           gem build workos-workload-identity-github-actions.gemspec
           echo "GEM_FILE=workos-workload-identity-github-actions-${VERSION}.gem" >> "$GITHUB_ENV"
           echo "ATTESTATION_FILE=${RUNNER_TEMP}/workos-workload-identity-github-actions-${VERSION}.gem.sigstore.json" >> "$GITHUB_ENV"
@@ -115,7 +130,7 @@ jobs:
 
   publish-workload-identity-gcp:
     name: Publish workos-workload-identity-gcp to RubyGems
-    if: startsWith(github.event.release.tag_name, 'workos-workload-identity-gcp/v')
+    if: startsWith(inputs.tag || github.event.release.tag_name, 'workos-workload-identity-gcp/v')
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -134,15 +149,15 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
 
       - name: Build the gem
-        env:
-          TAG: ${{ github.event.release.tag_name }}
         run: |
-          VERSION="${TAG#workos-workload-identity-gcp/v}"
+          VERSION="${RELEASE_TAG#workos-workload-identity-gcp/v}"
           gem build workos-workload-identity-gcp.gemspec
           echo "GEM_FILE=workos-workload-identity-gcp-${VERSION}.gem" >> "$GITHUB_ENV"
           echo "ATTESTATION_FILE=${RUNNER_TEMP}/workos-workload-identity-gcp-${VERSION}.gem.sigstore.json" >> "$GITHUB_ENV"
@@ -156,7 +171,7 @@ jobs:
 
   publish-workload-identity-aws:
     name: Publish workos-workload-identity-aws to RubyGems
-    if: startsWith(github.event.release.tag_name, 'workos-workload-identity-aws/v')
+    if: startsWith(inputs.tag || github.event.release.tag_name, 'workos-workload-identity-aws/v')
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -175,15 +190,15 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
 
       - name: Build the gem
-        env:
-          TAG: ${{ github.event.release.tag_name }}
         run: |
-          VERSION="${TAG#workos-workload-identity-aws/v}"
+          VERSION="${RELEASE_TAG#workos-workload-identity-aws/v}"
           gem build workos-workload-identity-aws.gemspec
           echo "GEM_FILE=workos-workload-identity-aws-${VERSION}.gem" >> "$GITHUB_ENV"
           echo "ATTESTATION_FILE=${RUNNER_TEMP}/workos-workload-identity-aws-${VERSION}.gem.sigstore.json" >> "$GITHUB_ENV"
