@@ -57,8 +57,15 @@ jobs:
     steps:
       # No role: this gem publishes through its own RubyGems trusted
       # publisher, which names this repository and this workflow file.
+      #
+      # RubyGems.org refuses the first push of a new gem unless the workflow
+      # names the account that will own the gem. `owner` is the ID of the
+      # `workos` account on RubyGems.org. The ID is public. Later pushes do
+      # not need it, and it does no harm.
       - name: Configure RubyGems credentials
-        uses: rubygems/configure-rubygems-credentials@a251ea8ec8e94203b26acddd2010f89b187a44b7
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with:
+          owner: "142938"
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -86,10 +93,12 @@ jobs:
         shell: bash
         working-directory: gems/workos-workload-identity-gcp
     steps:
-      # No role: this gem publishes through its own RubyGems trusted
-      # publisher, which names this repository and this workflow file.
+      # See the `publish-workload-identity-github-actions` job for why this
+      # step has no role and why it names the owner.
       - name: Configure RubyGems credentials
-        uses: rubygems/configure-rubygems-credentials@a251ea8ec8e94203b26acddd2010f89b187a44b7
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with:
+          owner: "142938"
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,10 +126,12 @@ jobs:
         shell: bash
         working-directory: gems/workos-workload-identity-aws
     steps:
-      # No role: this gem publishes through its own RubyGems trusted
-      # publisher, which names this repository and this workflow file.
+      # See the `publish-workload-identity-github-actions` job for why this
+      # step has no role and why it names the owner.
       - name: Configure RubyGems credentials
-        uses: rubygems/configure-rubygems-credentials@a251ea8ec8e94203b26acddd2010f89b187a44b7
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with:
+          owner: "142938"
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
