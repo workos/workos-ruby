@@ -1,5 +1,66 @@
 # Changelog
 
+## [11.0.0](https://github.com/workos/workos-ruby/compare/v10.7.0...v11.0.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* The [v11 migration guide](https://github.com/workos/workos-ruby/blob/main/docs/V11_MIGRATION_GUIDE.md) shows how to update your code for each breaking change in 11.0.0. For 87 webhook event types, `event.data` is now a typed model and not a Hash. `client.pipes_provider` is now `client.pipes`, and four Directory Sync methods have new names. Ruby reports each change as an error only when the changed line runs. One call gives no error: `event.data.to_h["id"]` is now `nil`. ([#605](https://github.com/workos/workos-ruby/issues/605))
+* **radar:** SDK surface change: Symbol "RadarDetectionEvidence" was removed ([#604](https://github.com/workos/workos-ruby/issues/604))
+* **webhooks:** Parse each event with a data model into that model ([#599](https://github.com/workos/workos-ruby/issues/599))
+* **pipes:** Change Pipes API surface ([#597](https://github.com/workos/workos-ruby/issues/597))
+* **session:** This release removes the `WorkOS::SessionManager::JWK_ALGORITHMS` constant. Remove each use of the constant from the application.
+
+### Features
+
+* Add opt-in proxy option to the client ([#581](https://github.com/workos/workos-ruby/issues/581)) ([399682a](https://github.com/workos/workos-ruby/commit/399682a4ddb046ef105aba060604c1e13fe7d4ab))
+* **agents:** Add endpoint `GET /agents/registrations` ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
+* **agents:** Update agents API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* **connect:** Add Connect API surface ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
+* **connect:** Add Connect API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* **directory_sync:** Change directory sync API surface ([#586](https://github.com/workos/workos-ruby/issues/586)) ([9c2cfe5](https://github.com/workos/workos-ruby/commit/9c2cfe5e5f0503be15fef516106caace27b1ce9f))
+* **events:** Add events API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* **organizations:** Add `deprecated_events` to `ErrorBodyCode` ([#604](https://github.com/workos/workos-ruby/issues/604)) ([82643d4](https://github.com/workos/workos-ruby/commit/82643d44ffb604496b37a99330f6fe68bdb632f3))
+* **organizations:** Add organization API surface ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
+* **organizations:** Add organization API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* **pipes:** Add `none` to `DataIntegrationCustomProviderAuthenticateVia` ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* **pipes:** Change Pipes API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* **protected_resources:** Add protected resources API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* **radar:** SDK surface change: Symbol "RadarDetectionEvidence" was removed ([#604](https://github.com/workos/workos-ruby/issues/604)) ([82643d4](https://github.com/workos/workos-ruby/commit/82643d44ffb604496b37a99330f6fe68bdb632f3))
+* **session:** accept each JWT algorithm that the JWKS key can verify ([b0b3398](https://github.com/workos/workos-ruby/commit/b0b33980e0d8e4b3b2d6135742cfa20d3f7c1c76))
+* **sso:** Add SSO API surface ([#586](https://github.com/workos/workos-ruby/issues/586)) ([9c2cfe5](https://github.com/workos/workos-ruby/commit/9c2cfe5e5f0503be15fef516106caace27b1ce9f))
+* **user_management:** Add user management API surface ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
+* **user_management:** Add user management operations and models ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* **vault:** Add vault operations and models ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* **webhooks:** Add model `DeprecatedEventsErrorBody` ([#604](https://github.com/workos/workos-ruby/issues/604)) ([82643d4](https://github.com/workos/workos-ruby/commit/82643d44ffb604496b37a99330f6fe68bdb632f3))
+* **webhooks:** Add webhook API surface ([#586](https://github.com/workos/workos-ruby/issues/586)) ([9c2cfe5](https://github.com/workos/workos-ruby/commit/9c2cfe5e5f0503be15fef516106caace27b1ce9f))
+* **webhooks:** Parse each event with a data model into that model ([#599](https://github.com/workos/workos-ruby/issues/599)) ([4dac1e5](https://github.com/workos/workos-ruby/commit/4dac1e543aed4399ffe86f8adc4f4bf49d93531e))
+* **webhooks:** Parse feature_flags.* events into typed models ([#580](https://github.com/workos/workos-ruby/issues/580)) ([9ce55ea](https://github.com/workos/workos-ruby/commit/9ce55ea1f27ab6e6e09e46d00d3fced8d8fa2ac7))
+* **webhooks:** Update webhook API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* **workload-identity:** Add workload identity federation ([#584](https://github.com/workos/workos-ruby/issues/584)) ([45f6c81](https://github.com/workos/workos-ruby/commit/45f6c816ea3d312211f4e489cdeab73fdbb04f0c))
+
+
+### Bug Fixes
+
+* **agents:** Change the type of `ClaimViewResponse.user_code` ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* **client:** cap Retry-After wait at 60 seconds ([#594](https://github.com/workos/workos-ruby/issues/594)) ([2172545](https://github.com/workos/workos-ruby/commit/217254504b012eb541adf9a7d46898ca9b8ef38a))
+* **connect:** Change errors for endpoint `POST /authkit/oauth2/complete` ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
+* **deps:crypto:** update dependency jwt to v3.4.0 ([#595](https://github.com/workos/workos-ruby/issues/595)) ([d379daf](https://github.com/workos/workos-ruby/commit/d379daf84116bc0d78b5be88e6ab718a2808d054))
+* **events:** Updated model `EventSchema` ([#586](https://github.com/workos/workos-ruby/issues/586)) ([9c2cfe5](https://github.com/workos/workos-ruby/commit/9c2cfe5e5f0503be15fef516106caace27b1ce9f))
+* **events:** Updated model `EventSchema` ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* respect the SDK retry budget for pooled HTTP requests ([#588](https://github.com/workos/workos-ruby/issues/588)) ([15c2e1f](https://github.com/workos/workos-ruby/commit/15c2e1fa17b3ac852042a909b6747467a6f7eb8b))
+* **session:** accept ES256 access tokens and ignore unknown JWKS keys ([#589](https://github.com/workos/workos-ruby/issues/589)) ([548ed31](https://github.com/workos/workos-ruby/commit/548ed31bbc7e0c04a54e722787ba9f5e9644eebb))
+* **session:** Correct the SessionManager RBI signatures ([#582](https://github.com/workos/workos-ruby/issues/582)) ([32fb319](https://github.com/workos/workos-ruby/commit/32fb319a2837a3d455059035d71b37f77585e84f))
+* **sso:** Update SSO API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* **user_management:** Change errors for endpoint `POST /user_management/authenticate` ([#587](https://github.com/workos/workos-ruby/issues/587)) ([e1e1f77](https://github.com/workos/workos-ruby/commit/e1e1f774632c802ea3c4a1cf0c072ca2a1bce732))
+* **user_management:** Update user management API surface ([#597](https://github.com/workos/workos-ruby/issues/597)) ([98d5536](https://github.com/workos/workos-ruby/commit/98d55361f0ef8b9cc5e001d227ef1ecb36bb5d01))
+* **webhooks:** Update webhook API surface ([#604](https://github.com/workos/workos-ruby/issues/604)) ([82643d4](https://github.com/workos/workos-ruby/commit/82643d44ffb604496b37a99330f6fe68bdb632f3))
+
+
+### Documentation
+
+* Add the v11 migration guide and correct the 11.0.0 release notes ([#605](https://github.com/workos/workos-ruby/issues/605)) ([d07a92c](https://github.com/workos/workos-ruby/commit/d07a92c0d56fc2d77958fd05c221ef6f8bbf33c8))
+
 ## [10.7.0](https://github.com/workos/workos-ruby/compare/v10.6.0...v10.7.0) (2026-11-13)
 
 ### Bug Fixes
