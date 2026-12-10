@@ -48,7 +48,7 @@ module WorkOS
     RETRYABLE_STATUSES = [408, 409, 429, 500, 502, 503, 504].freeze
     MAX_CACHED_CONNECTIONS = 8
     RETRY_BACKOFF_BASE = 0.5
-    # Longest wait honoured from a Retry-After header, in seconds.
+    # Longest wait honored from a Retry-After header, in seconds.
     MAX_RETRY_AFTER = 60
     LOG_SEVERITY = {debug: 0, info: 1, warn: 2, error: 3, unknown: 4}.freeze
 
