@@ -8,6 +8,11 @@ defaults:
   run:
     shell: bash
 
+env:
+  # The version of sigstore-cli that signs each gem. See the "Attest the gem"
+  # step of the `publish` job.
+  SIGSTORE_CLI_VERSION: "0.3.0"
+
 # Every GitHub Release in this repo fires this workflow: the SDK's and each
 # workload identity provider gem's. The tag says which one was released, and
 # exactly one job below runs for it.
@@ -24,10 +29,11 @@ jobs:
       id-token: write
       contents: read
     steps:
+      # No role: this gem publishes through its RubyGems trusted publisher,
+      # which names this repository and this workflow file. RubyGems.org
+      # accepts an attestation only from a trusted publisher.
       - name: Configure RubyGems credentials
-        uses: rubygems/configure-rubygems-credentials@a251ea8ec8e94203b26acddd2010f89b187a44b7
-        with:
-          role-to-assume: rg_oidc_akr_fn8dx45asckvmsnd2kka
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,11 +43,29 @@ jobs:
         with:
           bundler-cache: true
 
-      - name: Publish to RubyGems
+      - name: Build the gem
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           bundle exec rake build
-          gem push pkg/workos-${VERSION}.gem --host https://rubygems.org
+          echo "GEM_FILE=pkg/workos-${VERSION}.gem" >> "$GITHUB_ENV"
+          echo "ATTESTATION_FILE=${RUNNER_TEMP}/workos-${VERSION}.gem.sigstore.json" >> "$GITHUB_ENV"
+
+      # RubyGems.org shows the provenance of a release from its attestation.
+      # `gem push` in the RubyGems version of this job uploads an attestation
+      # but does not make one. This step signs the gem with the OIDC token of
+      # the job and writes a Sigstore bundle. The publish step uploads the
+      # bundle with the gem. To get the attestation of a release:
+      #
+      #   curl https://rubygems.org/api/v1/attestations/workos-<version>.json
+      #
+      # Keep this step directly before the publish step, so that a job that
+      # stops early signs nothing. If this step fails, the job publishes
+      # nothing.
+      - name: Attest the gem
+        run: gem exec -v "$SIGSTORE_CLI_VERSION" sigstore-cli sign "$GEM_FILE" --bundle "$ATTESTATION_FILE"
+
+      - name: Publish to RubyGems
+        run: gem push "$GEM_FILE" --attestation "$ATTESTATION_FILE" --host https://rubygems.org
 
   publish-workload-identity-github-actions:
     name: Publish workos-workload-identity-github-actions to RubyGems
@@ -73,13 +97,21 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
 
-      - name: Publish to RubyGems
+      - name: Build the gem
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           VERSION="${TAG#workos-workload-identity-github-actions/v}"
           gem build workos-workload-identity-github-actions.gemspec
-          gem push "workos-workload-identity-github-actions-${VERSION}.gem" --host https://rubygems.org
+          echo "GEM_FILE=workos-workload-identity-github-actions-${VERSION}.gem" >> "$GITHUB_ENV"
+          echo "ATTESTATION_FILE=${RUNNER_TEMP}/workos-workload-identity-github-actions-${VERSION}.gem.sigstore.json" >> "$GITHUB_ENV"
+
+      # See the `publish` job for what this step does.
+      - name: Attest the gem
+        run: gem exec -v "$SIGSTORE_CLI_VERSION" sigstore-cli sign "$GEM_FILE" --bundle "$ATTESTATION_FILE"
+
+      - name: Publish to RubyGems
+        run: gem push "$GEM_FILE" --attestation "$ATTESTATION_FILE" --host https://rubygems.org
 
   publish-workload-identity-gcp:
     name: Publish workos-workload-identity-gcp to RubyGems
@@ -106,13 +138,21 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
 
-      - name: Publish to RubyGems
+      - name: Build the gem
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           VERSION="${TAG#workos-workload-identity-gcp/v}"
           gem build workos-workload-identity-gcp.gemspec
-          gem push "workos-workload-identity-gcp-${VERSION}.gem" --host https://rubygems.org
+          echo "GEM_FILE=workos-workload-identity-gcp-${VERSION}.gem" >> "$GITHUB_ENV"
+          echo "ATTESTATION_FILE=${RUNNER_TEMP}/workos-workload-identity-gcp-${VERSION}.gem.sigstore.json" >> "$GITHUB_ENV"
+
+      # See the `publish` job for what this step does.
+      - name: Attest the gem
+        run: gem exec -v "$SIGSTORE_CLI_VERSION" sigstore-cli sign "$GEM_FILE" --bundle "$ATTESTATION_FILE"
+
+      - name: Publish to RubyGems
+        run: gem push "$GEM_FILE" --attestation "$ATTESTATION_FILE" --host https://rubygems.org
 
   publish-workload-identity-aws:
     name: Publish workos-workload-identity-aws to RubyGems
@@ -139,10 +179,18 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
 
-      - name: Publish to RubyGems
+      - name: Build the gem
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           VERSION="${TAG#workos-workload-identity-aws/v}"
           gem build workos-workload-identity-aws.gemspec
-          gem push "workos-workload-identity-aws-${VERSION}.gem" --host https://rubygems.org
+          echo "GEM_FILE=workos-workload-identity-aws-${VERSION}.gem" >> "$GITHUB_ENV"
+          echo "ATTESTATION_FILE=${RUNNER_TEMP}/workos-workload-identity-aws-${VERSION}.gem.sigstore.json" >> "$GITHUB_ENV"
+
+      # See the `publish` job for what this step does.
+      - name: Attest the gem
+        run: gem exec -v "$SIGSTORE_CLI_VERSION" sigstore-cli sign "$GEM_FILE" --bundle "$ATTESTATION_FILE"
+
+      - name: Publish to RubyGems
+        run: gem push "$GEM_FILE" --attestation "$ATTESTATION_FILE" --host https://rubygems.org
