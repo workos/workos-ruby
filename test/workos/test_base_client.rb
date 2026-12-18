@@ -286,6 +286,22 @@ class BaseClientTest < Minitest::Test
     refute WorkOS::SignatureVerificationError <= WorkOS::APIError
   end
 
+  def test_non_object_json_error_body_raises_api_error
+    ["null", '["bad request"]', '"message"', "42", "true"].each do |raw_body|
+      stub_request(:get, "https://api.workos.com/widgets")
+        .to_return(status: 400, body: raw_body)
+
+      raised = assert_raises(WorkOS::InvalidRequestError) do
+        @client.request(method: :get, path: "/widgets")
+      end
+
+      assert_equal "HTTP 400", raised.message, "unexpected message for body #{raw_body}"
+      assert_nil raised.code, "unexpected code for body #{raw_body}"
+      assert_equal({}, raised.body, "unexpected body for #{raw_body}")
+      assert_equal 400, raised.http_status
+    end
+  end
+
   def test_log_level_is_a_threshold
     logger = CapturingLogger.new
     client = WorkOS::BaseClient.new(api_key: "sk_test_123", logger: logger, log_level: :warn)
