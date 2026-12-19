@@ -21,7 +21,7 @@ class OrganizationsIssuerTrustsTest < Minitest::Test
   def test_create_organization_issuer_trust_returns_expected_result
     stub_request(:post, %r{\Ahttps://api\.workos\.com/organizations/stub/issuer_trusts(\?|\z)})
       .to_return(body: "{}", status: 200)
-    result = @client.organizations_issuer_trusts.create_organization_issuer_trust(organization_id: "stub", type: "claude", issuer: "stub")
+    result = @client.organizations_issuer_trusts.create_organization_issuer_trust(organization_id: "stub", type: "stub", issuer: "stub")
     refute_nil result
   end
 
@@ -49,7 +49,7 @@ class OrganizationsIssuerTrustsTest < Minitest::Test
   # Parameterized authentication error tests (one per endpoint).
   [
     {name: :list_organization_issuer_trusts, verb: :get, url: %r{\Ahttps://api\.workos\.com/organizations/stub/issuer_trusts(\?|\z)}, args: {organization_id: "stub"}},
-    {name: :create_organization_issuer_trust, verb: :post, url: %r{\Ahttps://api\.workos\.com/organizations/stub/issuer_trusts(\?|\z)}, args: {organization_id: "stub", type: "claude", issuer: "stub"}},
+    {name: :create_organization_issuer_trust, verb: :post, url: %r{\Ahttps://api\.workos\.com/organizations/stub/issuer_trusts(\?|\z)}, args: {organization_id: "stub", type: "stub", issuer: "stub"}},
     {name: :get_organization_issuer_trust, verb: :get, url: %r{\Ahttps://api\.workos\.com/organizations/stub/issuer_trusts/stub(\?|\z)}, args: {organization_id: "stub", id: "stub"}},
     {name: :update_organization_issuer_trust, verb: :patch, url: %r{\Ahttps://api\.workos\.com/organizations/stub/issuer_trusts/stub(\?|\z)}, args: {organization_id: "stub", id: "stub"}},
     {name: :delete_organization_issuer_trust, verb: :delete, url: %r{\Ahttps://api\.workos\.com/organizations/stub/issuer_trusts/stub(\?|\z)}, args: {organization_id: "stub", id: "stub"}}

@@ -33,7 +33,7 @@ module WorkOS
 
     # Create an issuer trust
     # @param organization_id [String] The ID of the organization.
-    # @param type [String] The type of issuer, which identifies who operates it.
+    # @param type [WorkOS::Types::IssuerTrustsCreateRequestType] The type of issuer, which identifies who operates it. `openai` is accepted only when OpenAI-issued auth is enabled for your team.
     # @param issuer [String] The issuer URL. WorkOS fetches the issuer's OpenID configuration to confirm it before creating the trust.
     # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
     # @return [WorkOS::IssuerTrust]
