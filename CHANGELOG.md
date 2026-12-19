@@ -2,26 +2,61 @@
 
 ## [11.1.0](https://github.com/workos/workos-ruby/compare/v11.0.0...v11.1.0) (2026-12-19)
 
+* [#610](https://github.com/workos/workos-ruby/pull/610) feat(generated): regenerate from spec (13 changes)
 
-### Features
+  **Features**
+  * **[directory_sync](https://workos.com/docs/reference/directory-sync)**:
+    * Added `authentik scim v2.0` to `DirectoryType`
+  * **[multi_factor_auth](https://workos.com/docs/reference/authkit/mfa)**:
+    * Added `last_verified_at` to MFA models
+  * **[organizations](https://workos.com/docs/reference/organization)**:
+    * Added `organization_id` to `OrganizationAuthorizedConnectApplicationListData`
+    * Added enum `IssuerTrustsCreateRequestType`
+    * Added `not_openai_issuer` to `ErrorBodyCode`
+  * **[events](https://workos.com/docs/reference/events)**:
+    * Added enum `IssuerTrustType`
+  * **[pipes](https://workos.com/docs/reference/pipes)**:
+    * Added enum `ConnectedAccountStateReason`
+    * Added enum `DataIntegrationsListResponseDataConnectedAccountStateReason`
+  * **[sso](https://workos.com/docs/reference/sso)**:
+    * Added `KeycloakOIDC` to `ConnectionType`
+    * Added `KeycloakOIDC` to `ProfileConnectionType`
+    * Added `KeycloakOIDC` to `ConnectionsConnectionType`
+    * Added `AuthentikOIDC` to `ConnectionType`
+    * Added `AuthentikOIDC` to `ProfileConnectionType`
+    * Added `AuthentikOIDC` to `ConnectionsConnectionType`
+    * Added `AuthentikSAML` to `ConnectionType`
+    * Added `AuthentikSAML` to `ProfileConnectionType`
+    * Added `AuthentikSAML` to `ConnectionsConnectionType`
+  * **[user_management](https://workos.com/docs/reference/authkit/user)**:
+    * Added `organization_id` to `AuthorizedConnectApplicationListData`
+    * Added parameter `UserManagementUsersAuthorizedApplications.list.organization_id`
+  * **[webhooks](https://workos.com/docs/reference/webhooks)**:
+    * Added `authentication_factor.created` to `CreateWebhookEndpointEvents`
+    * Added `authentication_factor.deleted` to `CreateWebhookEndpointEvents`
+    * Added `authentication_factor.verified` to `CreateWebhookEndpointEvents`
+    * Added `authentication_factor.created` to `UpdateWebhookEndpointEvents`
+    * Added `authentication_factor.deleted` to `UpdateWebhookEndpointEvents`
+    * Added `authentication_factor.verified` to `UpdateWebhookEndpointEvents`
 
-* **directory_sync:** Add directory sync API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
-* **events:** Add enum `IssuerTrustType` ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
-* **multi_factor_auth:** Add MFA API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
-* **organizations:** Add organization API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
-* **pipes:** Add Pipes API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
-* **sso:** Add SSO API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
-* **user_management:** Update user management API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
-* **webhooks:** Add webhook API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
-
-
-### Bug Fixes
-
-* **events:** Update events API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
-* **organizations:** Update organization API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
-* **pipes:** Update Pipes API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
-* **user_management:** Update user management documentation ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
-* **vault:** Update vault documentation ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+  **Fixes**
+  * **[events](https://workos.com/docs/reference/events)**:
+    * Updated model `EventSchema`
+    * Changed the type of `IssuerTrust.type`
+  * **[organizations](https://workos.com/docs/reference/organization)**:
+    * Changed the type of `IssuerTrustsCreateRequest.type`
+  * **[pipes](https://workos.com/docs/reference/pipes)**:
+    * Changed the type of `ConnectedAccount.state_reason`
+    * Changed the type of `DataIntegrationsListResponseDataConnectedAccount.state_reason`
+    * Updated endpoint `GET /organizations/{organization_id}/connected_accounts/{slug}`
+    * Updated endpoint `POST /organizations/{organization_id}/connected_accounts/{slug}`
+    * Updated endpoint `PUT /organizations/{organization_id}/connected_accounts/{slug}`
+    * Updated endpoint `DELETE /organizations/{organization_id}/connected_accounts/{slug}`
+    * Updated endpoint `GET /organizations/{organization_id}/data_providers`
+  * **[vault](https://workos.com/docs/reference/vault)**:
+    * Updated the documentation of endpoint `POST /vault/v1/keys/data-key`
+    * Updated the documentation of endpoint `POST /vault/v1/keys/decrypt`
+    * Updated the documentation of endpoint `POST /vault/v1/keys/rekey`
 
 ## [11.0.0](https://github.com/workos/workos-ruby/compare/v10.7.0...v11.0.0) (2026-12-10)
 
