@@ -9,6 +9,7 @@ module WorkOS
       id: :id,
       granted_scopes: :granted_scopes,
       oauth_resource: :oauth_resource,
+      organization_id: :organization_id,
       application: :application,
       user_id: :user_id
     }.freeze
@@ -18,6 +19,7 @@ module WorkOS
       :id,
       :granted_scopes,
       :oauth_resource,
+      :organization_id,
       :application,
       :user_id
 
@@ -27,6 +29,7 @@ module WorkOS
       @id = hash[:id]
       @granted_scopes = hash[:granted_scopes] || []
       @oauth_resource = hash[:oauth_resource]
+      @organization_id = hash[:organization_id]
       @application = hash[:application] ? WorkOS::ConnectApplication.new(hash[:application]) : nil
       @user_id = hash[:user_id]
     end
