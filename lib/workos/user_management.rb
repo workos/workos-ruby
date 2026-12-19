@@ -1897,6 +1897,7 @@ module WorkOS
     # @param after [String, nil] An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`.
     # @param limit [Integer, nil] Upper limit on the number of objects to return, between `1` and `100`.
     # @param order [WorkOS::Types::PaginationOrder, nil] Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records).
+    # @param organization_id [String, nil] The ID of the organization to filter authorized applications by. When provided, only applications the user authorized for that organization are returned.
     # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
     # @return [WorkOS::Types::ListStruct<WorkOS::AuthorizedConnectApplicationListData>]
     def list_user_authorized_applications(
@@ -1905,13 +1906,15 @@ module WorkOS
       after: nil,
       limit: 10,
       order: "desc",
+      organization_id: nil,
       request_options: {}
     )
       params = {
         "before" => before,
         "after" => after,
         "limit" => limit,
-        "order" => order
+        "order" => order,
+        "organization_id" => organization_id
       }.compact
       response = @client.request(
         method: :get,
@@ -1927,19 +1930,20 @@ module WorkOS
           after: cursor,
           limit: limit,
           order: order,
+          organization_id: organization_id,
           request_options: request_options
         )
       }
       WorkOS::Types::ListStruct.from_response(
         response,
         model: WorkOS::AuthorizedConnectApplicationListData,
-        filters: {user_id: user_id, before: before, limit: limit, order: order},
+        filters: {user_id: user_id, before: before, limit: limit, order: order, organization_id: organization_id},
         fetch_next: fetch_next
       )
     end
 
     # Delete an authorized application
-    # @param application_id [String] The ID or client ID of the application.
+    # @param application_id [String] The ID of the authorized application, or the ID or client ID of the application.
     # @param user_id [String] The ID of the user.
     # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
     # @return [void]

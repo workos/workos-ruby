@@ -554,10 +554,11 @@ module WorkOS
         after: T.nilable(String),
         limit: T.nilable(Integer),
         order: T.nilable(String),
+        organization_id: T.nilable(String),
         request_options: T::Hash[Symbol, T.untyped]
       ).returns(WorkOS::Types::ListStruct)
     end
-    def list_user_authorized_applications(user_id:, before: nil, after: nil, limit: nil, order: nil, request_options: {}); end
+    def list_user_authorized_applications(user_id:, before: nil, after: nil, limit: nil, order: nil, organization_id: nil, request_options: {}); end
 
     sig do
       params(

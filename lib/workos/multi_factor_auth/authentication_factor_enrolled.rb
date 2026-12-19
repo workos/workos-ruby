@@ -10,6 +10,7 @@ module WorkOS
       type: :type,
       user_id: :user_id,
       sms: :sms,
+      last_verified_at: :last_verified_at,
       totp: :totp,
       created_at: :created_at,
       updated_at: :updated_at
@@ -21,6 +22,7 @@ module WorkOS
       :type,
       :user_id,
       :sms,
+      :last_verified_at,
       :totp,
       :created_at,
       :updated_at
@@ -32,6 +34,7 @@ module WorkOS
       @type = hash[:type]
       @user_id = hash[:user_id]
       @sms = hash[:sms] ? WorkOS::AuthenticationFactorEnrolledSms.new(hash[:sms]) : nil
+      @last_verified_at = hash[:last_verified_at]
       @totp = hash[:totp] ? WorkOS::AuthenticationFactorEnrolledTotp.new(hash[:totp]) : nil
       @created_at = hash[:created_at]
       @updated_at = hash[:updated_at]

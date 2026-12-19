@@ -39,6 +39,12 @@ module WorkOS
     sig { params(value: T.nilable(WorkOS::AuthenticationFactorEnrolledSms)).returns(T.nilable(WorkOS::AuthenticationFactorEnrolledSms)) }
     def sms=(value); end
 
+    sig { returns(T.nilable(String)) }
+    def last_verified_at; end
+
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
+    def last_verified_at=(value); end
+
     sig { returns(T.nilable(WorkOS::AuthenticationFactorEnrolledTotp)) }
     def totp; end
 

@@ -109,43 +109,6 @@ class SharedModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
-  def test_error_body_with_code_instance_path_errors_round_trip
-    fixture = {
-      "errors" => [],
-      "message" => "stub",
-      "code" => "stub"
-    }
-    model = WorkOS::ErrorBodyWithCodeInstancePathErrors.new(fixture.to_json)
-    json = model.to_h
-    assert_kind_of Hash, json
-    assert_equal fixture["message"], json[:message]
-    assert_equal fixture["code"], json[:code]
-    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
-  end
-
-  def test_error_body_with_code_instance_path_error_round_trip
-    fixture = {
-      "instancePath" => "stub"
-    }
-    model = WorkOS::ErrorBodyWithCodeInstancePathError.new(fixture.to_json)
-    json = model.to_h
-    assert_kind_of Hash, json
-    assert_equal fixture["instancePath"], json[:instancePath]
-    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
-  end
-
-  def test_error_body_with_error_message_list_round_trip
-    fixture = {
-      "message" => [],
-      "error" => "stub"
-    }
-    model = WorkOS::ErrorBodyWithErrorMessageList.new(fixture.to_json)
-    json = model.to_h
-    assert_kind_of Hash, json
-    assert_equal fixture["error"], json[:error]
-    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
-  end
-
   def test_too_many_failed_verification_attempts_error_body_with_retry_after_round_trip
     fixture = {
       "code" => "too_many_failed_verification_attempts",
@@ -356,6 +319,43 @@ class SharedModelRoundTripTest < Minitest::Test
     json = model.to_h
     assert_kind_of Hash, json
     assert_equal fixture["message"], json[:message]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_error_body_with_error_message_list_round_trip
+    fixture = {
+      "message" => [],
+      "error" => "stub"
+    }
+    model = WorkOS::ErrorBodyWithErrorMessageList.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["error"], json[:error]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_error_body_with_code_instance_path_errors_round_trip
+    fixture = {
+      "errors" => [],
+      "message" => "stub",
+      "code" => "stub"
+    }
+    model = WorkOS::ErrorBodyWithCodeInstancePathErrors.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["message"], json[:message]
+    assert_equal fixture["code"], json[:code]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_error_body_with_code_instance_path_error_round_trip
+    fixture = {
+      "instancePath" => "stub"
+    }
+    model = WorkOS::ErrorBodyWithCodeInstancePathError.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["instancePath"], json[:instancePath]
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
@@ -2150,7 +2150,7 @@ class SharedModelRoundTripTest < Minitest::Test
       "client_id" => "stub",
       "client_name" => "stub",
       "client_kind" => "stub",
-      "protected_resource_id" => "stub",
+      "protected_resource_id" => nil,
       "point" => "stub",
       "allowed_clients" => "stub",
       "reason" => "stub",
@@ -2162,7 +2162,7 @@ class SharedModelRoundTripTest < Minitest::Test
     assert_equal fixture["client_id"], json[:client_id]
     assert_equal fixture["client_name"], json[:client_name]
     assert_equal fixture["client_kind"], json[:client_kind]
-    assert_equal fixture["protected_resource_id"], json[:protected_resource_id]
+    assert_nil json[:protected_resource_id]
     assert_equal fixture["point"], json[:point]
     assert_equal fixture["allowed_clients"], json[:allowed_clients]
     assert_equal fixture["reason"], json[:reason]
@@ -3773,25 +3773,6 @@ class SharedModelRoundTripTest < Minitest::Test
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
-  def test_protected_resource_permission_round_trip
-    fixture = {
-      "object" => "protected_resource_permission",
-      "permission_id" => "stub",
-      "permission_slug" => "stub",
-      "kind" => "stub",
-      "created_at" => "stub",
-      "updated_at" => "stub"
-    }
-    model = WorkOS::ProtectedResourcePermission.new(fixture.to_json)
-    json = model.to_h
-    assert_kind_of Hash, json
-    assert_equal fixture["permission_id"], json[:permission_id]
-    assert_equal fixture["permission_slug"], json[:permission_slug]
-    assert_equal fixture["created_at"], json[:created_at]
-    assert_equal fixture["updated_at"], json[:updated_at]
-    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
-  end
-
   def test_radar_detection_bot_detection_signal_round_trip
     fixture = {
       "signal" => "stub",
@@ -4159,12 +4140,14 @@ class SharedModelRoundTripTest < Minitest::Test
       "id" => "stub",
       "granted_scopes" => [],
       "oauth_resource" => "stub",
+      "organization_id" => nil,
       "application" => {}
     }
     model = WorkOS::AuthorizedConnectApplicationListData.new(fixture.to_json)
     json = model.to_h
     assert_kind_of Hash, json
     assert_equal fixture["id"], json[:id]
+    assert_nil json[:organization_id]
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 
@@ -4181,6 +4164,25 @@ class SharedModelRoundTripTest < Minitest::Test
     assert_kind_of Hash, json
     assert_equal fixture["error_description"], json[:error_description]
     assert_equal fixture["email"], json[:email]
+    fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
+  end
+
+  def test_protected_resource_permission_round_trip
+    fixture = {
+      "object" => "protected_resource_permission",
+      "permission_id" => "stub",
+      "permission_slug" => "stub",
+      "kind" => "stub",
+      "created_at" => "stub",
+      "updated_at" => "stub"
+    }
+    model = WorkOS::ProtectedResourcePermission.new(fixture.to_json)
+    json = model.to_h
+    assert_kind_of Hash, json
+    assert_equal fixture["permission_id"], json[:permission_id]
+    assert_equal fixture["permission_slug"], json[:permission_slug]
+    assert_equal fixture["created_at"], json[:created_at]
+    assert_equal fixture["updated_at"], json[:updated_at]
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
   end
 end

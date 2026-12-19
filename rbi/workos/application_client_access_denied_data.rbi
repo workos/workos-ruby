@@ -27,10 +27,10 @@ module WorkOS
     sig { params(value: String).returns(String) }
     def client_kind=(value); end
 
-    sig { returns(String) }
+    sig { returns(T.nilable(String)) }
     def protected_resource_id; end
 
-    sig { params(value: String).returns(String) }
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def protected_resource_id=(value); end
 
     sig { returns(String) }

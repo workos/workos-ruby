@@ -10,7 +10,7 @@ class OrganizationsIssuerTrustsModelRoundTripTest < Minitest::Test
       "object" => "issuer_trust",
       "id" => "stub",
       "organization_id" => "stub",
-      "type" => "claude",
+      "type" => "stub",
       "issuer" => "stub",
       "enabled" => true,
       "created_at" => "stub",
@@ -55,7 +55,7 @@ class OrganizationsIssuerTrustsModelRoundTripTest < Minitest::Test
 
   def test_issuer_trusts_create_request_round_trip
     fixture = {
-      "type" => "claude",
+      "type" => "stub",
       "issuer" => "stub"
     }
     model = WorkOS::IssuerTrustsCreateRequest.new(fixture.to_json)
