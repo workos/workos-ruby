@@ -67,6 +67,7 @@ class MultiFactorAuthModelRoundTripTest < Minitest::Test
       "type" => "stub",
       "user_id" => "stub",
       "sms" => {},
+      "last_verified_at" => nil,
       "totp" => {},
       "created_at" => "stub",
       "updated_at" => "stub"
@@ -75,6 +76,7 @@ class MultiFactorAuthModelRoundTripTest < Minitest::Test
     json = model.to_h
     assert_kind_of Hash, json
     assert_equal fixture["id"], json[:id]
+    assert_nil json[:last_verified_at]
     assert_equal fixture["created_at"], json[:created_at]
     assert_equal fixture["updated_at"], json[:updated_at]
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
@@ -87,6 +89,7 @@ class MultiFactorAuthModelRoundTripTest < Minitest::Test
       "type" => "stub",
       "user_id" => "stub",
       "sms" => {},
+      "last_verified_at" => nil,
       "totp" => {},
       "created_at" => "stub",
       "updated_at" => "stub"
@@ -95,6 +98,7 @@ class MultiFactorAuthModelRoundTripTest < Minitest::Test
     json = model.to_h
     assert_kind_of Hash, json
     assert_equal fixture["id"], json[:id]
+    assert_nil json[:last_verified_at]
     assert_equal fixture["created_at"], json[:created_at]
     assert_equal fixture["updated_at"], json[:updated_at]
     fixture.each_key { |k| assert json.key?(k.to_sym) || json.key?(k), "Expected to_h to include key #{k}" }
