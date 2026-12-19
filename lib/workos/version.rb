@@ -2,5 +2,5 @@
 
 # @oagen-ignore-file
 module WorkOS
-  VERSION = "11.0.0"
+  VERSION = "11.1.0"
 end

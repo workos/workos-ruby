@@ -1,5 +1,28 @@
 # Changelog
 
+## [11.1.0](https://github.com/workos/workos-ruby/compare/v11.0.0...v11.1.0) (2026-12-19)
+
+
+### Features
+
+* **directory_sync:** Add directory sync API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+* **events:** Add enum `IssuerTrustType` ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+* **multi_factor_auth:** Add MFA API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+* **organizations:** Add organization API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+* **pipes:** Add Pipes API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+* **sso:** Add SSO API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+* **user_management:** Update user management API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+* **webhooks:** Add webhook API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+
+
+### Bug Fixes
+
+* **events:** Update events API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+* **organizations:** Update organization API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+* **pipes:** Update Pipes API surface ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+* **user_management:** Update user management documentation ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+* **vault:** Update vault documentation ([#610](https://github.com/workos/workos-ruby/issues/610)) ([df53197](https://github.com/workos/workos-ruby/commit/df531970f5434e2de40fa27af7594a26319ebe19))
+
 ## [11.0.0](https://github.com/workos/workos-ruby/compare/v10.7.0...v11.0.0) (2026-12-10)
 
 ### ⚠ BREAKING CHANGES
