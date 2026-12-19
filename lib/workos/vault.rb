@@ -126,7 +126,7 @@ module WorkOS
       result
     end
 
-    # Re-encrypt a data key
+    # Rekey a data key
     # @param context [Hash{String => String}] Map of values used to determine the new encryption key.
     # @param encrypted_keys [String] Base64-encoded encrypted data key blob to re-encrypt.
     # @param request_options [Hash] (see WorkOS::Types::RequestOptions)
