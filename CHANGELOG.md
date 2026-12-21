@@ -1,5 +1,12 @@
 # Changelog
 
+## [11.1.1](https://github.com/workos/workos-ruby/compare/v11.1.0...v11.1.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:crypto:** update dependency jwt to v3.5.0 ([#612](https://github.com/workos/workos-ruby/issues/612)) ([dcf1231](https://github.com/workos/workos-ruby/commit/dcf1231b18637cb5c82e5c21ba8c79489851c783))
+
 ## [11.1.0](https://github.com/workos/workos-ruby/compare/v11.0.0...v11.1.0) (2026-12-19)
 
 * [#610](https://github.com/workos/workos-ruby/pull/610) feat(generated): regenerate from spec (13 changes)
