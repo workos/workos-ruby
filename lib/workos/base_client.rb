@@ -668,7 +668,8 @@ module WorkOS
     def handle_error_response(response)
       status = response.code.to_i
       body = begin
-        JSON.parse(response.body.to_s)
+        parsed = JSON.parse(response.body.to_s)
+        parsed.is_a?(Hash) ? parsed : {}
       rescue JSON::ParserError
         {}
       end
